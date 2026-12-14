@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "aiueo_onigiri_v2_template.html")
 IMG_DIR = os.path.join(HERE, "img")
+IMAGE_REPLACEMENTS = {"momonga.jpg": "momonga-v2.jpg"}
 OUT = os.path.join(HERE, "mojimoji_bouken.html")
 PLACEHOLDER = "/*__IMG_DATA__*/{}"
 
@@ -30,8 +31,9 @@ def main():
         raise SystemExit("テンプレートに画像プレースホルダが見つかりません")
     img = {}
     for fn in sorted(os.listdir(IMG_DIR)):
-        if fn.endswith(".jpg"):
+        if fn.endswith(".jpg") and fn not in IMAGE_REPLACEMENTS.values():
             wid = fn[:-4]
+            fn = IMAGE_REPLACEMENTS.get(fn, fn)
             if embed:
                 with open(os.path.join(IMG_DIR, fn), "rb") as f:
                     img[wid] = "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()

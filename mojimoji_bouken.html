@@ -298,8 +298,7 @@
       <div class="mascotSlot" data-mood="happy" data-size="120"></div>
     </div>
     <div id="coverTitle"></div>
-<span data-edu-feedback="edu-app-113" data-edu-title="もじもじぼうけん" data-edu-version="be02a25" data-edu-icon-only=""></span>
-
+    <span data-edu-feedback="edu-app-113" data-edu-title="もじもじぼうけん" data-edu-version="20261215-1" data-edu-icon-only=""></span>
     <div class="subtitle">ひらがなも カタカナも レベルごとに おぼえよう</div>
     <div class="modebar">
       <button id="modeHira" class="modebtn on">ひらがな</button>
@@ -445,7 +444,7 @@
 <script>
 "use strict";
 /* ===== 画像データ（ビルド時に差し込み） ===== */
-const IMG = {"ahiru": "img/ahiru.jpg", "aisu": "img/aisu.jpg", "ame": "img/ame.jpg", "bajji": "img/bajji.jpg", "banana": "img/banana.jpg", "basu": "img/basu.jpg", "bentou": "img/bentou.jpg", "booruwonageru": "img/booruwonageru.jpg", "boushi": "img/boushi.jpg", "budou": "img/budou.jpg", "byouin": "img/byouin.jpg", "chaahan": "img/chaahan.jpg", "chawan": "img/chawan.jpg", "chiitaa": "img/chiitaa.jpg", "chiizu": "img/chiizu.jpg", "chizu": "img/chizu.jpg", "choko": "img/choko.jpg", "chouchou": "img/chouchou.jpg", "chuurippu": "img/chuurippu.jpg", "dachou": "img/dachou.jpg", "doonatsu": "img/doonatsu.jpg", "ebi": "img/ebi.jpg", "eki": "img/eki.jpg", "ewokaku": "img/ewokaku.jpg", "fune": "img/fune.jpg", "furuutsu": "img/furuutsu.jpg", "gakkou": "img/gakkou.jpg", "gamu": "img/gamu.jpg", "geemu": "img/geemu.jpg", "gitaa": "img/gitaa.jpg", "gorira": "img/gorira.jpg", "gyouza": "img/gyouza.jpg", "gyuunyuu": "img/gyuunyuu.jpg", "hachi": "img/hachi.jpg", "hamusutaa": "img/hamusutaa.jpg", "hana": "img/hana.jpg", "hankachi": "img/hankachi.jpg", "hawomigaku": "img/hawomigaku.jpg", "hebi": "img/hebi.jpg", "himawari": "img/himawari.jpg", "hitsuji": "img/hitsuji.jpg", "honwoyomu": "img/honwoyomu.jpg", "hoshi": "img/hoshi.jpg", "hoshiwomiru": "img/hoshiwomiru.jpg", "hotaru": "img/hotaru.jpg", "hoteru": "img/hoteru.jpg", "hyou": "img/hyou.jpg", "ika": "img/ika.jpg", "inu": "img/inu.jpg", "jagaimo": "img/jagaimo.jpg", "jourou": "img/jourou.jpg", "juusu": "img/juusu.jpg", "kabutomushi": "img/kabutomushi.jpg", "kamera": "img/kamera.jpg", "karee": "img/karee.jpg", "kasa": "img/kasa.jpg", "katatsumuri": "img/katatsumuri.jpg", "keeki": "img/keeki.jpg", "keekiwotsukuru": "img/keekiwotsukuru.jpg", "kinoko": "img/kinoko.jpg", "kippu": "img/kippu.jpg", "kisha": "img/kisha.jpg", "kitte": "img/kitte.jpg", "kiui": "img/kiui.jpg", "koara": "img/koara.jpg", "konnyaku": "img/konnyaku.jpg", "kujira": "img/kujira.jpg", "kuma": "img/kuma.jpg", "kutsuwohaku": "img/kutsuwohaku.jpg", "kuwagata": "img/kuwagata.jpg", "kyabetsu": "img/kyabetsu.jpg", "kyouryuu": "img/kyouryuu.jpg", "kyuuri": "img/kyuuri.jpg", "maguro": "img/maguro.jpg", "manbou": "img/manbou.jpg", "megane": "img/megane.jpg", "meganewokakeru": "img/meganewokakeru.jpg", "meron": "img/meron.jpg", "mikan": "img/mikan.jpg", "mizuwonomu": "img/mizuwonomu.jpg", "momo": "img/momo.jpg", "momonga": "img/momonga.jpg", "mukade": "img/mukade.jpg", "nashi": "img/nashi.jpg", "nasubi": "img/nasubi.jpg", "neko": "img/neko.jpg", "nekowonaderu": "img/nekowonaderu.jpg", "netto": "img/netto.jpg", "nezumi": "img/nezumi.jpg", "ninjin": "img/ninjin.jpg", "nohara": "img/nohara.jpg", "nooto": "img/nooto.jpg", "nuno": "img/nuno.jpg", "nuudoru": "img/nuudoru.jpg", "onigiri": "img/onigiri.jpg", "orenji": "img/orenji.jpg", "pan": "img/pan.jpg", "panda": "img/panda.jpg", "pengin": "img/pengin.jpg", "pianowohiku": "img/pianowohiku.jpg", "posuto": "img/posuto.jpg", "raion": "img/raion.jpg", "rakuda": "img/rakuda.jpg", "rappa": "img/rappa.jpg", "remon": "img/remon.jpg", "ringo": "img/ringo.jpg", "ringowotaberu": "img/ringowotaberu.jpg", "risu": "img/risu.jpg", "robotto": "img/robotto.jpg", "rousoku": "img/rousoku.jpg", "rubii": "img/rubii.jpg", "ryokan": "img/ryokan.jpg", "ryukku": "img/ryukku.jpg", "ryuu": "img/ryuu.jpg", "sakanawotsuru": "img/sakanawotsuru.jpg", "sakkaa": "img/sakkaa.jpg", "sakura": "img/sakura.jpg", "sarada": "img/sarada.jpg", "seetaa": "img/seetaa.jpg", "semi": "img/semi.jpg", "shabon": "img/shabon.jpg", "shanpuu": "img/shanpuu.jpg", "shashin": "img/shashin.jpg", "shatsu": "img/shatsu.jpg", "shika": "img/shika.jpg", "shokupan": "img/shokupan.jpg", "shuukuriimu": "img/shuukuriimu.jpg", "sofa": "img/sofa.jpg", "sori": "img/sori.jpg", "suika": "img/suika.jpg", "supuun": "img/supuun.jpg", "suzume": "img/suzume.jpg", "tako": "img/tako.jpg", "takushii": "img/takushii.jpg", "tanpopo": "img/tanpopo.jpg", "tanuki": "img/tanuki.jpg", "tebukuro": "img/tebukuro.jpg", "tegami": "img/tegami.jpg", "tegamiwokaku": "img/tegamiwokaku.jpg", "tento": "img/tento.jpg", "terebi": "img/terebi.jpg", "terevewomiru": "img/terevewomiru.jpg", "tomato": "img/tomato.jpg", "torakku": "img/torakku.jpg", "tori": "img/tori.jpg", "tsubame": "img/tsubame.jpg", "tsuki": "img/tsuki.jpg", "usagi": "img/usagi.jpg", "ushi": "img/ushi.jpg", "utawoutau": "img/utawoutau.jpg", "waffuru": "img/waffuru.jpg", "wani": "img/wani.jpg", "yagi": "img/yagi.jpg", "yama": "img/yama.jpg", "yotto": "img/yotto.jpg", "yukidaruma": "img/yukidaruma.jpg", "yunikoon": "img/yunikoon.jpg", "zasshi": "img/zasshi.jpg", "zerii": "img/zerii.jpg", "zou": "img/zou.jpg"};
+const IMG = {"ahiru": "img/ahiru.jpg", "aisu": "img/aisu.jpg", "ame": "img/ame.jpg", "bajji": "img/bajji.jpg", "banana": "img/banana.jpg", "basu": "img/basu.jpg", "bentou": "img/bentou.jpg", "booruwonageru": "img/booruwonageru.jpg", "boushi": "img/boushi.jpg", "budou": "img/budou.jpg", "byouin": "img/byouin.jpg", "chaahan": "img/chaahan.jpg", "chawan": "img/chawan.jpg", "chiitaa": "img/chiitaa.jpg", "chiizu": "img/chiizu.jpg", "chizu": "img/chizu.jpg", "choko": "img/choko.jpg", "chouchou": "img/chouchou.jpg", "chuurippu": "img/chuurippu.jpg", "dachou": "img/dachou.jpg", "doonatsu": "img/doonatsu.jpg", "ebi": "img/ebi.jpg", "eki": "img/eki.jpg", "ewokaku": "img/ewokaku.jpg", "fune": "img/fune.jpg", "furuutsu": "img/furuutsu.jpg", "gakkou": "img/gakkou.jpg", "gamu": "img/gamu.jpg", "geemu": "img/geemu.jpg", "gitaa": "img/gitaa.jpg", "gorira": "img/gorira.jpg", "gyouza": "img/gyouza.jpg", "gyuunyuu": "img/gyuunyuu.jpg", "hachi": "img/hachi.jpg", "hamusutaa": "img/hamusutaa.jpg", "hana": "img/hana.jpg", "hankachi": "img/hankachi.jpg", "hawomigaku": "img/hawomigaku.jpg", "hebi": "img/hebi.jpg", "himawari": "img/himawari.jpg", "hitsuji": "img/hitsuji.jpg", "honwoyomu": "img/honwoyomu.jpg", "hoshi": "img/hoshi.jpg", "hoshiwomiru": "img/hoshiwomiru.jpg", "hotaru": "img/hotaru.jpg", "hoteru": "img/hoteru.jpg", "hyou": "img/hyou.jpg", "ika": "img/ika.jpg", "inu": "img/inu.jpg", "jagaimo": "img/jagaimo.jpg", "jourou": "img/jourou.jpg", "juusu": "img/juusu.jpg", "kabutomushi": "img/kabutomushi.jpg", "kamera": "img/kamera.jpg", "karee": "img/karee.jpg", "kasa": "img/kasa.jpg", "katatsumuri": "img/katatsumuri.jpg", "keeki": "img/keeki.jpg", "keekiwotsukuru": "img/keekiwotsukuru.jpg", "kinoko": "img/kinoko.jpg", "kippu": "img/kippu.jpg", "kisha": "img/kisha.jpg", "kitte": "img/kitte.jpg", "kiui": "img/kiui.jpg", "koara": "img/koara.jpg", "konnyaku": "img/konnyaku.jpg", "kujira": "img/kujira.jpg", "kuma": "img/kuma.jpg", "kutsuwohaku": "img/kutsuwohaku.jpg", "kuwagata": "img/kuwagata.jpg", "kyabetsu": "img/kyabetsu.jpg", "kyouryuu": "img/kyouryuu.jpg", "kyuuri": "img/kyuuri.jpg", "maguro": "img/maguro.jpg", "manbou": "img/manbou.jpg", "megane": "img/megane.jpg", "meganewokakeru": "img/meganewokakeru.jpg", "meron": "img/meron.jpg", "mikan": "img/mikan.jpg", "mizuwonomu": "img/mizuwonomu.jpg", "momo": "img/momo.jpg", "momonga": "img/momonga-v2.jpg", "mukade": "img/mukade.jpg", "nashi": "img/nashi.jpg", "nasubi": "img/nasubi.jpg", "neko": "img/neko.jpg", "nekowonaderu": "img/nekowonaderu.jpg", "netto": "img/netto.jpg", "nezumi": "img/nezumi.jpg", "ninjin": "img/ninjin.jpg", "nohara": "img/nohara.jpg", "nooto": "img/nooto.jpg", "nuno": "img/nuno.jpg", "nuudoru": "img/nuudoru.jpg", "onigiri": "img/onigiri.jpg", "orenji": "img/orenji.jpg", "pan": "img/pan.jpg", "panda": "img/panda.jpg", "pengin": "img/pengin.jpg", "pianowohiku": "img/pianowohiku.jpg", "posuto": "img/posuto.jpg", "raion": "img/raion.jpg", "rakuda": "img/rakuda.jpg", "rappa": "img/rappa.jpg", "remon": "img/remon.jpg", "ringo": "img/ringo.jpg", "ringowotaberu": "img/ringowotaberu.jpg", "risu": "img/risu.jpg", "robotto": "img/robotto.jpg", "rousoku": "img/rousoku.jpg", "rubii": "img/rubii.jpg", "ryokan": "img/ryokan.jpg", "ryukku": "img/ryukku.jpg", "ryuu": "img/ryuu.jpg", "sakanawotsuru": "img/sakanawotsuru.jpg", "sakkaa": "img/sakkaa.jpg", "sakura": "img/sakura.jpg", "sarada": "img/sarada.jpg", "seetaa": "img/seetaa.jpg", "semi": "img/semi.jpg", "shabon": "img/shabon.jpg", "shanpuu": "img/shanpuu.jpg", "shashin": "img/shashin.jpg", "shatsu": "img/shatsu.jpg", "shika": "img/shika.jpg", "shokupan": "img/shokupan.jpg", "shuukuriimu": "img/shuukuriimu.jpg", "sofa": "img/sofa.jpg", "sori": "img/sori.jpg", "suika": "img/suika.jpg", "supuun": "img/supuun.jpg", "suzume": "img/suzume.jpg", "tako": "img/tako.jpg", "takushii": "img/takushii.jpg", "tanpopo": "img/tanpopo.jpg", "tanuki": "img/tanuki.jpg", "tebukuro": "img/tebukuro.jpg", "tegami": "img/tegami.jpg", "tegamiwokaku": "img/tegamiwokaku.jpg", "tento": "img/tento.jpg", "terebi": "img/terebi.jpg", "terevewomiru": "img/terevewomiru.jpg", "tomato": "img/tomato.jpg", "torakku": "img/torakku.jpg", "tori": "img/tori.jpg", "tsubame": "img/tsubame.jpg", "tsuki": "img/tsuki.jpg", "usagi": "img/usagi.jpg", "ushi": "img/ushi.jpg", "utawoutau": "img/utawoutau.jpg", "waffuru": "img/waffuru.jpg", "wani": "img/wani.jpg", "yagi": "img/yagi.jpg", "yama": "img/yama.jpg", "yotto": "img/yotto.jpg", "yukidaruma": "img/yukidaruma.jpg", "yunikoon": "img/yunikoon.jpg", "zasshi": "img/zasshi.jpg", "zerii": "img/zerii.jpg", "zou": "img/zou.jpg"};
 
 /* ===== 単語データ（全80語） ===== */
 const WORDS_H = {
@@ -953,12 +952,17 @@ function startWordSession() {
   loadGameWord();
 }
 function buildGameTiles(needed, wordStr) {
+  if (curLevel.n === 11) {
+    const choices = needed.concat(curLevel.blankChars.filter(c => !needed.includes(c)));
+    return shuffle(choices.map(char => ({ char, used: false })));
+  }
   /* 選択候補: おぼえた文字（過去レベル）＋今のレベルの文字を混ぜて復習も兼ねる */
   const pools = [masteredPool(wordStr, true).concat(curLevel.focus.filter(c => ![...wordStr].includes(c))), [...new Set(needed.flatMap(c => [...(SIMILAR[c] || "")]))].filter(c => ![...wordStr].includes(c))];
   const dummies = pickDistractors(needed[0], pools, needed.length <= 2 ? 3 : 2, wordStr).filter(c => !needed.includes(c));
   return shuffle(needed.concat(dummies).map(ch => ({ char: ch, used: false })));
 }
 function loadGameWord() {
+  flying = false;
   const id = gSession.queue[gSession.idx];
   const wordStr = WORDS[id];
   const chars = [...wordStr];
@@ -980,7 +984,7 @@ function renderGameSlots() {
   gSlots.forEach((s, i) => {
     const d = document.createElement("div");
     d.className = "slot" + (!s.blank ? " prefill" : s.locked ? " locked" : s.tileIndex !== null ? " filled" : i === nextIdx ? " next" : "");
-    d.textContent = s.blank ? (s.tileIndex !== null ? s.char : "") : s.char;
+    d.textContent = s.blank ? (gTiles[s.tileIndex]?.char ?? "") : s.char;
     if (s.blank && !s.locked) d.addEventListener("click", () => tapGameSlot(i));
     box.appendChild(d);
   });
@@ -1029,16 +1033,23 @@ function tapGameTile(i, el) {
   if (nextIdx < 0) return;
   speak(readChar(t.char)); seTap();
   const slotEls = document.getElementById("slots").children;
+  const slots = gSlots;
   flying = true;
   fly(el, slotEls[nextIdx], () => {
+    if (slots !== gSlots) return;
     flying = false;
+    if (!document.getElementById("game").classList.contains("active")) return;
     t.used = true; gSlots[nextIdx].tileIndex = i;
     renderGameSlots(); renderGameTiles();
     const se = document.getElementById("slots").children[nextIdx];
     se.classList.add("pop");
     const r = se.getBoundingClientRect(); spawnStars(r.left + r.width / 2, r.top + r.height / 2, 5);
     seGood(); pokeIdle();
-    if (gSlots.every(s => !s.blank || s.tileIndex !== null)) setTimeout(checkGameWord, 420);
+    if (gSlots.every(s => !s.blank || s.tileIndex !== null)) {
+      setTimeout(() => {
+        if (slots === gSlots && document.getElementById("game").classList.contains("active")) checkGameWord();
+      }, 420);
+    }
   });
   el.classList.add("used");
 }
@@ -1050,13 +1061,18 @@ function tapGameSlot(i) {
   seTap(); renderGameSlots(); renderGameTiles(); pokeIdle();
 }
 function checkGameWord() {
+  if (gSlots.some(s => s.blank && s.tileIndex === null)) return;
   const wrong = [];
   gSlots.forEach((s, i) => { if (s.blank && s.tileIndex !== null && gTiles[s.tileIndex].char !== s.char) wrong.push(i); });
   if (wrong.length === 0) { onWordClear(); return; }
+  const slots = gSlots;
+  flying = true;
   gFail++; seBad(); setMascot("gameMascot", "think");
   const slotEls = document.getElementById("slots").children;
   wrong.forEach(i => slotEls[i].classList.add("shake"));
   setTimeout(() => {
+    if (slots !== gSlots) return;
+    flying = false;
     wrong.forEach(i => { gTiles[gSlots[i].tileIndex].used = false; gSlots[i].tileIndex = null; });
     gSlots.forEach(s => { if (s.blank && s.tileIndex !== null) s.locked = true; });
     renderGameSlots(); renderGameTiles(); pokeIdle();
@@ -1100,16 +1116,33 @@ function genCheck(L) {
   const totalQ = L.focus.length > 12 ? 8 : 5;
   const soundN = L.focus.length > 12 ? 5 : 3;
   const items = shuffle(L.checkItems.slice());
-  items.slice(0, soundN).forEach(it => qs.push({ type: "sound", answer: it, choices: makeChoices(it, L.n === 11 ? YOUON_ALL : L.focus) }));
+  items.slice(0, soundN).forEach(it => qs.push({ type: "sound", answer: it, choices: makeChoices(it, L.focus) }));
   const bCount = totalQ - qs.length;
   const words = shuffle(L.words.slice());
   for (let i = 0; i < bCount; i++) {
     const id = words[i % words.length];
     const wordStr = WORDS[id];
     const positions = blankPositions(wordStr, L);
-    const pos = positions[Math.floor(Math.random() * positions.length)];
-    const answer = [...wordStr][pos];
-    qs.push({ type: "word", wordId: id, wordStr, pos, answer, choices: makeChoices(answer, L.blankChars.concat(L.focus)) });
+    // Practise the small kana on its own and the two characters as one sound.
+    const chars = [...wordStr];
+    const pairPositions = L.n === 11 && i % 2 === 0
+      ? positions.filter(pos => L.focus.includes(chars[pos - 1] + chars[pos]))
+      : [];
+    const usePair = pairPositions.length > 0;
+    const candidates = usePair ? pairPositions : positions;
+    const smallKanaPos = candidates[Math.floor(Math.random() * candidates.length)];
+    const pos = usePair ? smallKanaPos - 1 : smallKanaPos;
+    const answer = usePair ? chars[pos] + chars[pos + 1] : chars[pos];
+    let choices;
+    if (usePair) {
+      const related = L.focus.filter(c => c[0] === answer[0] || c[1] === answer[1]);
+      choices = makeChoices(answer, related);
+    } else if (L.n === 11) {
+      choices = shuffle(L.blankChars.slice());
+    } else {
+      choices = makeChoices(answer, L.blankChars.concat(L.focus));
+    }
+    qs.push({ type: "word", wordId: id, wordStr, pos, answer, choices });
   }
   return shuffle(qs);
 }
@@ -1139,8 +1172,9 @@ function renderCheckQ() {
     const w = document.getElementById("qWord"); w.innerHTML = "";
     [...q.wordStr].forEach((c, i) => {
       const d = document.createElement("div");
-      d.className = "qw" + (i === q.pos ? " miss" : "");
-      d.textContent = i === q.pos ? "？" : c;
+      const missing = i >= q.pos && i < q.pos + q.answer.length;
+      d.className = "qw" + (missing ? " miss" : "");
+      d.textContent = missing ? "？" : c;
       w.appendChild(d);
     });
   }
