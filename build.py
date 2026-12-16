@@ -18,7 +18,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "aiueo_onigiri_v2_template.html")
 IMG_DIR = os.path.join(HERE, "img")
-IMAGE_REPLACEMENTS = {"momonga.jpg": "momonga-v2.jpg"}
+IMAGE_REPLACEMENTS = {
+    "chawan.jpg": "chawan-v2.jpg",
+    "konnyaku.jpg": "konnyaku-v2.jpg",
+    "momonga.jpg": "momonga-v2.jpg",
+}
 OUT = os.path.join(HERE, "mojimoji_bouken.html")
 PLACEHOLDER = "/*__IMG_DATA__*/{}"
 
