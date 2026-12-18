@@ -19,6 +19,8 @@ class El {
   get innerHTML() { return this._html; }
   appendChild(c) { this.children.push(c); return c; }
   addEventListener() {}
+  setAttribute() {}
+  focus() {}
   querySelector() { return new El(); }
   querySelectorAll() { return []; }
   getBoundingClientRect() { return { left: 0, top: 0, width: 100, height: 100 }; }
@@ -292,6 +294,68 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(gSession.blanks.length === gSession.queue.length, "session blanks planned for whole queue");
   ok(gSlots.filter(s => s.blank).map((s, i) => gSlots.indexOf(s)).join(",") === gSession.blanks[0].join(","),
     "first word slots match planned blanks");
+
+  /* ===== なまえ・にがおえ・写真（端末内保存） ===== */
+  ok(normalizePersonName("ハナコ") === "はなこ", "name normalize kata->hira");
+  ok(normalizePersonName(" りゅう すけ ") === "りゅうすけ", "name normalize spaces");
+  ok(normalizePersonName("花子") === "" && normalizePersonName("あ") === "" &&
+     normalizePersonName("あいうえおかきくけ") === "" && normalizePersonName("ゃまだ") === "",
+     "name validation rejects kanji/short/long/leading small");
+  ok(PERSON_ROLES.some(r => r.id === "self") && PERSON_ROLES.some(r => r.id === "father") &&
+     PERSON_ROLES.some(r => r.id === "mother") && PERSON_ROLES.some(r => r.id === "sibling") &&
+     PERSON_ROLES.some(r => r.id === "friend"), "roles include self/father/mother/sibling/friend");
+  for (const part of AVATAR_PARTS) for (const o of part.options) {
+    const av = defaultAvatar("self"); av[part.key] = o.v;
+    const svg = avatarSVG(av, 120);
+    ok(svg.startsWith("<svg") && svg.includes('viewBox="0 0 200 200"'), "avatar part renders " + part.key + "=" + o.v);
+  }
+  ok(sanitizeAvatar({ hair: "evil", skin: "red" }, "self").hair === defaultAvatar("self").hair,
+     "avatar sanitize rejects unknown parts");
+  const tinyPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  ok(sanitizePerson({ id: "x1", name: "はなこ", role: "mother", photo: tinyPhoto }).photo === tinyPhoto,
+     "photo dataURL accepted");
+  ok(sanitizePerson({ id: "x2", name: "はなこ", role: "mother", photo: "https://example.com/a.jpg" }).photo === null,
+     "external photo URL rejected (local only)");
+  PEOPLE = [
+    sanitizePerson({ id: "dad", name: "たろう", role: "father", avatar: defaultAvatar("father") }),
+    sanitizePerson({ id: "me", name: "はなこ", role: "self", avatar: defaultAvatar("self"), photo: tinyPhoto }),
+    sanitizePerson({ id: "friend1", name: "りゅうすけ", role: "friend", enabled: false })
+  ];
+  ok(savePeople() && JSON.parse(localStorage.getItem(NAME_STORAGE_KEY)).length === 3,
+     "people saved to localStorage only");
+  ok(loadPeople().length === 3 && loadPeople()[1].photo === tinyPhoto, "people reload incl. photo");
+  syncNameWords();
+  ok(WORDS_H.__name_me === "はなこ" && WORDS_K.__name_me === "ハナコ", "name words hira/kata");
+  ok(enabledPeople().map(p => p.id).join(",") === "me,dad", "enabled people self first, disabled excluded");
+  MODE = "hira"; bindDS(); progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  wordPoolSelect.value = 'gradual';
+  const NL = nameLevel();
+  ok(NL.n === 13 && NL.words.join(",") === "__name_me,__name_dad", "name level words order");
+  ok(openWords(NL).length === 2, "gradual name pool limited to enabled people");
+  ok(JSON.stringify(planSessionBlanks(NL.words, NL)) === JSON.stringify([[0], [0]]),
+     "name stage0 hides only first char fixed");
+  progress.blankStage[13] = 1;
+  for (let t = 0; t < 40; t++) {
+    const plan = planSessionBlanks(NL.words, NL);
+    ok(plan.every(bl => bl.length >= 1 && bl.length <= 3), "name stage1 plan size");
+  }
+  progress.blankStage[13] = 0;
+  curLevel = NL; startWordSession();
+  ok(gSession.queue.length === 5, "name session repeats opened names to 5 questions");
+  ok(gSession.queue.every(id => NL.words.includes(id)), "name session only opened names");
+  const nameQs = genCheck(NL);
+  ok(nameQs.length === 5 && nameQs.every(q => q.choices.includes(q.answer)), "name check generation");
+  MODE = "kata"; bindDS();
+  ok(nameLevel().focus.includes("ハ") && WORDS[nameLevel().words[0]] === "ハナコ", "name level katakana");
+  MODE = "hira"; bindDS(); progress = PROG.hira; wordPoolSelect.value = 'all';
+  draftPerson = JSON.parse(JSON.stringify(PEOPLE[1]));
+  renderNames();
+  ok(document.getElementById("avatarPreview").innerHTML.includes("<img"), "photo preview rendered");
+  draftPerson.photo = null; renderNames();
+  ok(document.getElementById("avatarPreview").innerHTML.includes("<svg"), "avatar preview after photo removal");
+  PEOPLE = []; syncNameWords(); draftPerson = null;
+  ok(Object.keys(WORDS_H).length === 258 && Object.keys(WORDS_K).length === 250,
+     "removing people restores original word counts (non-destructive)");
 
   console.log(`\n=== RESULT: pass=${pass} fail=${fail} ===`);
   process.exit(fail ? 1 : 0);

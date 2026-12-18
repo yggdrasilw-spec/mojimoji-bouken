@@ -71,6 +71,65 @@
   .choice-settings { position:absolute; left:50%; transform:translateX(-50%); bottom:8px; z-index:60; background:rgba(255,255,255,.88); border-radius:14px; padding:6px 16px; max-width:1040px; text-align:center; line-height:1.7; }
   .choice-settings summary { cursor:pointer; font-weight:800; }
   #teacherBtn { position:absolute; left:16px; bottom:12px; background:rgba(255,255,255,.65); border:none; border-radius:10px; font-size:16px; padding:6px 12px; cursor:pointer; color:#47608f; font-family:inherit; z-index:60; }
+  #nameSettingsBtn { position:absolute; left:16px; top:14px; background:rgba(255,255,255,.88); border:3px solid #fff; border-radius:999px; font-size:19px; font-weight:900; padding:9px 18px; cursor:pointer; color:#47608f; font-family:inherit; z-index:60; box-shadow:0 3px 0 rgba(0,0,0,.15); }
+  #namePlayBtn { font-size:34px; padding:18px 40px; }
+
+  /* ===== なまえ・にがおえ設定（おとな用） ===== */
+  #names { align-items:stretch; }
+  .namesNote { margin:2px 24px 0; font-size:18px; font-weight:800; color:#47608f; background:rgba(255,255,255,.82); border-radius:999px; padding:5px 20px; align-self:center; }
+  #namesMain { display:flex; gap:18px; flex:1; min-height:0; padding:12px 24px 18px; }
+  #peoplePanel { width:310px; background:rgba(255,255,255,.88); border-radius:22px; padding:14px; display:flex; flex-direction:column; }
+  #peoplePanel h3, #nameEditor h3 { font-size:23px; color:#26355d; margin-bottom:10px; }
+  #peopleList { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:9px; min-height:0; }
+  .personCard { display:flex; align-items:center; gap:11px; width:100%; border:3px solid transparent; background:#fff; border-radius:16px; padding:7px 10px; cursor:pointer; font-family:inherit; text-align:left; box-shadow:0 3px 0 rgba(38,53,93,.12); }
+  .personCard.on { border-color:#ff595e; }
+  .personCard .pvis { width:58px; height:58px; border-radius:50%; overflow:hidden; flex:none; background:#e8f7ff; display:flex; align-items:center; justify-content:center; }
+  .personCard .pvis img { width:100%; height:100%; object-fit:cover; }
+  .personCard .pname { font-size:25px; font-weight:900; color:#26355d; line-height:1.15; }
+  .personCard .prole { font-size:17px; font-weight:800; color:#47608f; }
+  .personCard .poff { margin-left:auto; font-size:15px; font-weight:900; color:#fff; background:#a5b0c2; border-radius:999px; padding:2px 9px; }
+  .peopleEmpty { font-size:19px; font-weight:800; color:#47608f; line-height:1.6; padding:8px; }
+  #addPersonBtn { margin-top:11px; font-size:23px; padding:11px 18px; }
+  #deleteAllNamesBtn { margin-top:9px; background:none; border:none; font-size:16px; font-weight:800; color:#b04a50; cursor:pointer; font-family:inherit; padding:5px; }
+  #nameEditor { flex:1; background:rgba(255,255,255,.88); border-radius:22px; padding:12px 16px; overflow-y:auto; }
+  .editorTop { display:flex; gap:18px; align-items:center; }
+  #avatarPreview { width:132px; height:132px; border-radius:24px; background:#e8f7ff; overflow:hidden; flex:none; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 3px #fff; }
+  #avatarPreview img { width:100%; height:100%; object-fit:cover; }
+  .editorFields { flex:1; display:flex; flex-direction:column; gap:5px; }
+  .editorFields label { font-size:19px; font-weight:900; color:#26355d; display:flex; align-items:center; gap:10px; }
+  .editorFields input[type="text"], .editorFields select { font-family:inherit; font-size:24px; font-weight:900; color:#26355d; border:3px solid #b8c4d8; border-radius:14px; padding:5px 12px; background:#fff; min-width:0; }
+  .editorFields input[type="text"] { flex:1; }
+  .editorFields select { font-size:23px; }
+  .editorFields .checkLabel { font-size:20px; }
+  .editorFields input[type="checkbox"] { width:28px; height:28px; accent-color:#8ac926; }
+  .photoRow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .photoBtn { display:inline-flex; align-items:center; background:#1982c4; color:#fff; border-radius:999px; font-size:18px; font-weight:900; padding:7px 16px; cursor:pointer; box-shadow:0 4px 0 #125e8f; }
+  .smallBtn { border:none; border-radius:999px; background:#e3e8f0; color:#47608f; font-family:inherit; font-size:19px; font-weight:900; padding:9px 18px; cursor:pointer; }
+  .smallBtn.danger { background:#ffe3e5; color:#b04a50; }
+  #nameMsg { min-height:18px; font-size:17px; font-weight:900; color:#b04a50; }
+  #nameMsg.ok { color:#4d8f1f; }
+  #avatarParts { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; margin-top:4px; }
+  .partRow { display:flex; align-items:center; gap:6px; min-height:40px; }
+  .partLabel { width:68px; flex:none; font-size:17px; font-weight:900; color:#26355d; }
+  .partOpts { display:flex; gap:6px; flex-wrap:wrap; }
+  .partOpt { min-width:40px; min-height:40px; border:3px solid #d5dbe8; background:#fff; border-radius:14px; font-family:inherit; font-size:16px; font-weight:900; color:#26355d; cursor:pointer; padding:3px 7px; display:flex; align-items:center; justify-content:center; }
+  .partOpt.on { border-color:#ff595e; background:#fff0f0; box-shadow:0 0 0 3px rgba(255,89,94,.2); }
+  .partOpt .swatch { width:26px; height:26px; border-radius:50%; border:3px solid #26355d; display:block; }
+  .editorActions { display:flex; gap:14px; align-items:center; margin-top:8px; position:sticky; bottom:0; background:rgba(255,255,255,.96); padding:9px 0 2px; border-radius:14px; }
+  #savePersonBtn { font-size:27px; padding:12px 42px; }
+  .personIntroCard { width:178px; min-height:216px; border:none; border-radius:24px; background:#fff; box-shadow:0 6px 0 #d5dbe8; cursor:pointer; font-family:inherit; padding:12px 8px; animation:popIn .35s ease backwards; }
+  .personIntroCard .pvis { width:132px; height:132px; margin:0 auto; border-radius:50%; overflow:hidden; background:#e8f7ff; display:flex; align-items:center; justify-content:center; }
+  .personIntroCard .pvis img { width:100%; height:100%; object-fit:cover; }
+  .personIntroCard .pname { font-size:34px; font-weight:900; color:#26355d; margin-top:7px; white-space:nowrap; }
+  .personIntroCard .prole { font-size:20px; font-weight:900; color:#47608f; }
+  #picAvatar, #qAvatar { display:none; align-items:center; justify-content:center; overflow:hidden; border-radius:16px; background:#e8f7ff; }
+  #picAvatar { width:372px; height:244px; }
+  #qAvatar { width:300px; height:196px; border-radius:14px; }
+  #picAvatar img, #qAvatar img { width:100%; height:100%; object-fit:cover; }
+  .picRole { position:absolute; left:10px; top:10px; z-index:3; display:none; background:rgba(255,255,255,.92); color:#26355d; font-size:23px; font-weight:900; border-radius:999px; padding:4px 16px; }
+  #qPic { position:relative; }
+  #slots.compact .slot, #tiles.compact .tile { width:78px; height:86px; font-size:48px; }
+  #qWord.compact .qw { width:66px; height:74px; font-size:42px; }
 
   /* ===== レベル選択 ===== */
   #levelGrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; width:1180px; margin-top:16px; }
@@ -223,6 +282,15 @@
   #stage.portrait #chartWrap { flex-direction:column; width:664px; align-items:center; gap:10px; flex:1; min-height:0; overflow-y:auto; padding-bottom:76px; }
   #stage.portrait .kcell { width:36px; height:36px; font-size:19px; }
   #stage.portrait .kcell.ycell { width:46px; font-size:16px; }
+  #stage.portrait #nameSettingsBtn { font-size:21px; padding:11px 20px; }
+  #stage.portrait #namesMain { flex-direction:column; overflow-y:auto; padding-bottom:84px; }
+  #stage.portrait #peoplePanel { width:auto; max-height:330px; flex:none; }
+  #stage.portrait #nameEditor { flex:none; overflow:visible; }
+  #stage.portrait .editorTop { flex-direction:column; }
+  #stage.portrait .editorFields { width:100%; }
+  #stage.portrait #avatarParts { grid-template-columns:1fr; }
+  #stage.portrait .personIntroCard { width:196px; }
+  #stage.portrait #picAvatar { width:400px; height:262px; }
   #stage.portrait .confetti { animation-name:fallP; }
   @keyframes fallP { to { transform:translateY(1330px) rotate(680deg); } }
 </style>
@@ -306,8 +374,10 @@
       <button id="modeHira" class="modebtn on">ひらがな</button>
       <button id="modeKata" class="modebtn">カタカナ</button>
     </div>
+    <button id="nameSettingsBtn">⚙ なまえ・にがおえ</button>
     <div class="coverBtns">
       <button id="startBtn" class="bigbtn">▶ スタート</button>
+      <button id="namePlayBtn" class="bigbtn green" style="display:none">😊 なまえで あそぶ</button>
       <button id="progressBtn" class="bigbtn blue">📊 しんぽ</button>
     </div>
     <div id="coverInfo"><span id="coverMastered">おぼえた もじ： 0こ</span><div id="coverStamps"></div></div>
@@ -321,6 +391,45 @@
       <select id="wordPoolMode"><option value="all">ぜんぶ</option><option value="gradual">すこしずつ（支援用）</option></select>
       <span>はじめ5〜7語、ノーミス／全問正解で2語ずつ増えます</span>
     </details>
+  </div>
+
+  <!-- なまえ・にがおえ設定（おとな用） -->
+  <div id="names" class="screen">
+    <div class="headrow">
+      <button class="backbtn" data-nav="cover">↩</button>
+      <div class="headtitle">なまえ・にがおえの せってい</div>
+    </div>
+    <div class="namesNote">名前と写真は この端末の中だけに保存されます。外部へ送信されません。</div>
+    <div id="namesMain">
+      <div id="peoplePanel">
+        <h3>とうろくした 人</h3>
+        <div id="peopleList"></div>
+        <button id="addPersonBtn" class="bigbtn green">＋ あたらしい 人</button>
+        <button id="deleteAllNamesBtn">名前と写真を ぜんぶ消す</button>
+      </div>
+      <div id="nameEditor">
+        <h3 id="editorTitle">あたらしい 人</h3>
+        <div class="editorTop">
+          <div id="avatarPreview"></div>
+          <div class="editorFields">
+            <label>だれ？ <select id="personRole"></select></label>
+            <label>なまえ <input id="personName" type="text" maxlength="8" autocomplete="off" placeholder="ひらがなで（れい：はなこ）"></label>
+            <label class="checkLabel"><input id="personEnabled" type="checkbox" checked> なまえの問題に出す</label>
+            <div class="photoRow">
+              <label class="photoBtn" for="personPhoto">📷 端末の写真を使う</label>
+              <input id="personPhoto" type="file" accept="image/*" style="display:none">
+              <button id="deletePhotoBtn" class="smallBtn" style="display:none">写真を消して似顔絵に戻す</button>
+            </div>
+            <div id="nameMsg" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="avatarParts"></div>
+        <div class="editorActions">
+          <button id="savePersonBtn" class="bigbtn">ほぞんする</button>
+          <button id="deletePersonBtn" class="smallBtn danger" style="display:none">この人を消す</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- レベル選択 -->
@@ -397,7 +506,7 @@
       <div id="gameLeft"><div class="mascotSlot" id="gameMascot" data-mood="normal" data-size="170"></div></div>
       <div id="gameCenter">
         <div id="wordDots"></div>
-        <div id="picCard"><img id="picImg" alt=""><button id="speakBtn">🔊</button></div>
+        <div id="picCard"><div id="picRole" class="picRole"></div><img id="picImg" alt=""><div id="picAvatar"></div><button id="speakBtn">🔊</button></div>
         <div id="slots"></div>
         <div id="tiles"></div>
       </div>
@@ -424,7 +533,7 @@
     <div id="checkMain">
       <div id="qStars"></div>
       <div id="qPrompt"><span id="qPromptText"></span><button id="qReplay">🔊</button></div>
-      <div id="qPic" style="display:none"><img id="qPicImg" alt=""></div>
+      <div id="qPic" style="display:none"><div id="qRole" class="picRole"></div><img id="qPicImg" alt=""><div id="qAvatar"></div></div>
       <div id="qWord" style="display:none"></div>
       <div id="checkMascotRow"><div class="mascotSlot" id="checkMascot" data-mood="normal" data-size="110"></div><div id="qChoices"></div></div>
     </div>
@@ -556,7 +665,7 @@ const SMALL_READ = { "ゃ":"ちいさい や", "ゅ":"ちいさい ゆ", "ょ":"
 const LV_COLORS = ["#ffd6a5","#ffc6ff","#bdb2ff","#a0c4ff","#9bf6a3","#fdffb6","#caffbf","#ffadad","#a2d2ff","#ffc8dd","#bde0fe","#d5aaFF"];
 
 /* ===== カタカナ用データ ===== */
-const toKata = s => [...s].map(c => String.fromCharCode(c.charCodeAt(0) + 0x60)).join("");
+const toKata = s => [...s].map(c => c === "ー" ? c : String.fromCharCode(c.charCodeAt(0) + 0x60)).join("");
 const SEION_ROWS_K = SEION_ROWS.map(r => r.map(k => k ? toKata(k) : k));
 const DAKU_ROWS_K = DAKU_ROWS.map(r => r.map(k => toKata(k)));
 const YOUON_ROWS_K = YOUON_ROWS.map(r => r.map(k => toKata(k)));
@@ -715,6 +824,377 @@ const WORD_TIER = {
   shoubousha:3, patokaa:2, kanransha:3, suberidai:3
 };
 const tierOf = id => WORD_TIER[id] || 1;
+
+/* ===== なまえ・にがおえ（自分・父母・兄弟・友達など） =====
+   名前と写真は端末内（localStorage）だけに保存し、外部送信しない。
+   写真は canvas で正方形に切り取り・縮小して再エンコードするため、
+   元写真の位置情報などのメタデータは保存されない。
+   出題は通常レベルへ混ぜず「なまえ」専用レベル（n=13）として扱う。
+   これにより既存語彙の開く順序・五十音網羅・進捗を壊さない。 */
+const NAME_STORAGE_KEY = "mojimoji-names-v1";
+const NAME_LEVEL_N = 13;
+const MAX_PEOPLE = 12;
+const PERSON_ROLES = [
+  { id: "self", label: "じぶん" }, { id: "father", label: "おとうさん" },
+  { id: "mother", label: "おかあさん" }, { id: "brother", label: "おにいさん" },
+  { id: "sister", label: "おねえさん" }, { id: "youngerBrother", label: "おとうと" },
+  { id: "youngerSister", label: "いもうと" }, { id: "sibling", label: "きょうだい" },
+  { id: "grandfather", label: "おじいさん" }, { id: "grandmother", label: "おばあさん" },
+  { id: "friend", label: "ともだち" }, { id: "family", label: "かぞく" }
+];
+const roleLabel = id => (PERSON_ROLES.find(r => r.id === id) || PERSON_ROLES[PERSON_ROLES.length - 1]).label;
+const AVATAR_PARTS = [
+  { key: "skin", label: "はだ", options: [
+    { v: "#ffe3c2", label: "うすい" }, { v: "#ffd3a6", label: "ふつう" },
+    { v: "#e8a97e", label: "こんがり" }, { v: "#b97a56", label: "こげちゃ" } ] },
+  { key: "hair", label: "かみがた", options: [
+    { v: "short", label: "みじかい" }, { v: "bob", label: "おかっぱ" },
+    { v: "long", label: "ながい" }, { v: "bun", label: "おだんご" },
+    { v: "cap", label: "ぼうし" }, { v: "none", label: "なし" } ] },
+  { key: "hairColor", label: "かみの色", options: [
+    { v: "#333333", label: "くろ" }, { v: "#6b4226", label: "ちゃ" },
+    { v: "#c98a3d", label: "あかるいちゃ" }, { v: "#b8b8b8", label: "しらが" },
+    { v: "#ff8fa3", label: "ぴんく" }, { v: "#1982c4", label: "あお" } ] },
+  { key: "eyes", label: "め", options: [
+    { v: "round", label: "まる" }, { v: "smile", label: "にっこり" },
+    { v: "wink", label: "ウインク" }, { v: "sparkle", label: "キラキラ" } ] },
+  { key: "mouth", label: "くち", options: [
+    { v: "smile", label: "にっこり" }, { v: "open", label: "あーん" },
+    { v: "small", label: "ちいさい" }, { v: "grin", label: "にやり" } ] },
+  { key: "glasses", label: "めがね", options: [
+    { v: "none", label: "なし" }, { v: "round", label: "まる" }, { v: "square", label: "しかく" } ] },
+  { key: "accessory", label: "かざり", options: [
+    { v: "none", label: "なし" }, { v: "star", label: "ほし" },
+    { v: "flower", label: "はな" }, { v: "ribbon", label: "りぼん" } ] },
+  { key: "shirt", label: "ふく", options: [
+    { v: "#ff595e", label: "あか" }, { v: "#1982c4", label: "あお" },
+    { v: "#8ac926", label: "みどり" }, { v: "#ffb703", label: "きいろ" },
+    { v: "#c39bd3", label: "むらさき" }, { v: "#ff8fa3", label: "ぴんく" } ] }
+];
+function defaultAvatar(role) {
+  const base = { skin: "#ffd3a6", hair: "short", hairColor: "#333333", eyes: "round",
+    mouth: "smile", glasses: "none", accessory: "none", shirt: "#1982c4" };
+  if (role === "mother" || role === "sister" || role === "youngerSister")
+    return Object.assign(base, { hair: "bob", shirt: "#ff8fa3", accessory: "flower" });
+  if (role === "grandmother")
+    return Object.assign(base, { hair: "bun", hairColor: "#b8b8b8", shirt: "#c39bd3" });
+  if (role === "grandfather")
+    return Object.assign(base, { hair: "none", hairColor: "#b8b8b8", glasses: "round", shirt: "#8ac926" });
+  if (role === "father") return Object.assign(base, { shirt: "#8ac926" });
+  if (role === "self") return Object.assign(base, { shirt: "#ffb703", accessory: "star" });
+  if (role === "friend") return Object.assign(base, { hair: "cap", shirt: "#ff595e" });
+  return base;
+}
+function sanitizeAvatar(a, role) {
+  const out = defaultAvatar(role);
+  if (a && typeof a === "object") for (const part of AVATAR_PARTS) {
+    if (part.options.some(o => o.v === a[part.key])) out[part.key] = a[part.key];
+  }
+  return out;
+}
+function normalizePersonName(raw) {
+  const hira = String(raw || "").trim().replace(/[\s　]/g, "")
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  if (!/^[ぁ-ゖー]{2,8}$/.test(hira)) return "";
+  if (/^[ぁぃぅぇぉっゃゅょゎー]/.test(hira)) return "";
+  return hira;
+}
+function sanitizePerson(p) {
+  if (!p || typeof p !== "object") return null;
+  const name = normalizePersonName(p.name);
+  if (!name) return null;
+  const role = PERSON_ROLES.some(r => r.id === p.role) ? p.role : "family";
+  const photo = typeof p.photo === "string" && p.photo.length < 600000 &&
+    /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : null;
+  return { id: String(p.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) ||
+      "p" + Math.random().toString(36).slice(2, 10),
+    name, role, enabled: p.enabled !== false, avatar: sanitizeAvatar(p.avatar, role), photo };
+}
+function loadPeople() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(NAME_STORAGE_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set(), out = [];
+    for (const p of raw.slice(0, MAX_PEOPLE)) {
+      const s = sanitizePerson(p);
+      if (s && !seen.has(s.id)) { seen.add(s.id); out.push(s); }
+    }
+    return out;
+  } catch (e) { return []; }
+}
+let PEOPLE = loadPeople();
+function savePeople() {
+  try { localStorage.setItem(NAME_STORAGE_KEY, JSON.stringify(PEOPLE)); return true; }
+  catch (e) { return false; }
+}
+const enabledPeople = () => PEOPLE.filter(p => p.enabled)
+  .slice().sort((a, b) => (a.role === "self" ? 0 : 1) - (b.role === "self" ? 0 : 1));
+const personWordId = p => "__name_" + p.id;
+const personByWordId = id => PEOPLE.find(p => personWordId(p) === id) || null;
+function syncNameWords() {
+  for (const words of [WORDS_H, WORDS_K])
+    Object.keys(words).filter(id => id.startsWith("__name_")).forEach(id => delete words[id]);
+  for (const p of PEOPLE) {
+    WORDS_H[personWordId(p)] = p.name;
+    WORDS_K[personWordId(p)] = toKata(p.name);
+  }
+}
+syncNameWords();
+function nameLevel() {
+  const people = enabledPeople();
+  const words = people.map(personWordId);
+  const focus = [...new Set(people.flatMap(p => [...(MODE === "kata" ? toKata(p.name) : p.name)]))];
+  return { n: NAME_LEVEL_N, name: "なまえ", focus, blankChars: focus,
+    checkItems: focus.filter(c => !"ゃゅょャュョっッー".includes(c)), words };
+}
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function avatarSVG(avatar, size) {
+  const a = sanitizeAvatar(avatar, "family");
+  const ink = "#26355d";
+  let hairBack = "", hairFront = "";
+  if (a.hair === "long") hairBack = '<path d="M42 92 Q38 34 100 30 Q162 34 158 92 L164 168 Q132 154 128 118 L72 118 Q68 154 36 168 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "bob") hairBack = '<path d="M44 96 Q40 34 100 30 Q160 34 156 96 L158 140 Q128 128 126 104 L74 104 Q72 128 42 140 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "short" || a.hair === "bob" || a.hair === "long" || a.hair === "bun")
+    hairFront = '<path d="M45 88 Q42 34 100 32 Q158 34 155 88 Q140 58 118 66 Q104 48 84 62 Q58 54 45 88Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "bun") hairFront = '<circle cx="100" cy="26" r="21" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
+  if (a.hair === "cap") hairFront = '<path d="M44 76 Q48 30 100 30 Q152 30 156 76 Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M34 78 Q100 60 166 78 Q166 92 100 90 Q34 92 34 78Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="30" r="8" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
+  const eyeY = 96;
+  let eyes = "";
+  if (a.eyes === "smile") eyes = '<path d="M64 ' + eyeY + ' Q76 84 88 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M112 ' + eyeY + ' Q124 84 136 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  else if (a.eyes === "wink") eyes = '<circle cx="76" cy="' + eyeY + '" r="7" fill="' + ink + '"/><path d="M112 ' + eyeY + ' Q124 104 136 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  else if (a.eyes === "sparkle") eyes = '<circle cx="76" cy="' + eyeY + '" r="9" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="9" fill="' + ink + '"/><circle cx="79" cy="92" r="3.5" fill="#fff"/><circle cx="127" cy="92" r="3.5" fill="#fff"/><circle cx="72" cy="100" r="2" fill="#fff"/><circle cx="120" cy="100" r="2" fill="#fff"/>';
+  else eyes = '<circle cx="76" cy="' + eyeY + '" r="7" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="7" fill="' + ink + '"/>';
+  let mouth = "";
+  if (a.mouth === "open") mouth = '<path d="M82 116 Q100 142 118 116 Q100 126 82 116Z" fill="#8c3b46" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M90 128 Q100 134 110 128 Q100 124 90 128Z" fill="#ff8fa3"/>';
+  else if (a.mouth === "small") mouth = '<circle cx="100" cy="122" r="6" fill="none" stroke="' + ink + '" stroke-width="5"/>';
+  else if (a.mouth === "grin") mouth = '<path d="M78 114 Q100 134 124 112 L118 128 Q100 138 84 128Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+  else mouth = '<path d="M82 116 Q100 132 118 116" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  let glasses = "";
+  if (a.glasses === "round") glasses = '<g fill="rgba(255,255,255,.14)" stroke="' + ink + '" stroke-width="5"><circle cx="76" cy="96" r="23"/><circle cx="124" cy="96" r="23"/><path d="M99 92 Q100 86 101 92" fill="none"/><path d="M53 90 L42 84 M147 90 L158 84" fill="none"/></g>';
+  if (a.glasses === "square") glasses = '<g fill="rgba(255,255,255,.14)" stroke="' + ink + '" stroke-width="5"><rect x="52" y="76" width="48" height="40" rx="9"/><rect x="100" y="76" width="48" height="40" rx="9"/><path d="M52 86 L42 82 M148 86 L158 82" fill="none"/></g>';
+  let accessory = "";
+  if (a.accessory === "star") accessory = '<path d="M146 34 L152 50 L169 51 L156 61 L160 78 L146 68 L132 78 L136 61 L123 51 L140 50Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+  if (a.accessory === "flower") accessory = '<g fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5"><circle cx="146" cy="38" r="11"/><circle cx="132" cy="50" r="11"/><circle cx="160" cy="50" r="11"/><circle cx="138" cy="64" r="11"/><circle cx="154" cy="64" r="11"/></g><circle cx="146" cy="52" r="9" fill="#ffd93d" stroke="' + ink + '" stroke-width="3.5"/>';
+  if (a.accessory === "ribbon") accessory = '<path d="M146 54 L118 36 Q112 62 132 68Z M146 54 L174 36 Q180 62 160 68Z" fill="#ff595e" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="55" r="10" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4"/>';
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" role="img" aria-label="にがおえ">' +
+    '<circle cx="100" cy="100" r="96" fill="#e8f7ff"/>' + hairBack +
+    '<rect x="87" y="130" width="26" height="28" rx="8" fill="' + a.skin + '"/>' +
+    '<path d="M28 200 C34 162 62 148 100 148 C138 148 166 162 172 200Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M82 150 Q100 166 118 150 L110 142 Q100 150 90 142Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>' +
+    '<circle cx="46" cy="98" r="12" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
+    '<circle cx="154" cy="98" r="12" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
+    '<ellipse cx="100" cy="94" rx="55" ry="59" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="5"/>' +
+    hairFront +
+    '<path d="M64 80 Q76 74 88 79 M112 79 Q124 74 136 80" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/>' +
+    eyes + '<path d="M100 104 Q96 112 101 114" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".55"/>' +
+    '<ellipse cx="62" cy="114" rx="11" ry="7" fill="#ffb3b8" opacity=".8"/><ellipse cx="138" cy="114" rx="11" ry="7" fill="#ffb3b8" opacity=".8"/>' +
+    mouth + glasses + accessory + '</svg>';
+}
+function personVisualHTML(person, size) {
+  if (person.photo) return '<img src="' + person.photo + '" alt="">';
+  return avatarSVG(person.avatar, size);
+}
+function renderPersonVisual(el, person, size) {
+  el.innerHTML = personVisualHTML(person, size);
+  el.style.display = "flex";
+}
+
+/* 設定画面の編集状態（保存するまで PEOPLE には反映しない） */
+let draftPerson = null;
+function suggestedRole() {
+  for (const r of ["self", "father", "mother", "sibling", "friend"])
+    if (!PEOPLE.some(p => p.role === r)) return r;
+  return "friend";
+}
+function newDraft(role) {
+  const r = role || suggestedRole();
+  return { id: "", name: "", role: r, enabled: true, avatar: defaultAvatar(r), photo: null };
+}
+function setNameMsg(text, okMsg) {
+  const el = document.getElementById("nameMsg");
+  el.textContent = text || "";
+  el.className = okMsg ? "ok" : "";
+}
+function renderPeopleList() {
+  const list = document.getElementById("peopleList");
+  list.innerHTML = "";
+  if (!PEOPLE.length) {
+    const d = document.createElement("div");
+    d.className = "peopleEmpty";
+    d.textContent = "まだ登録がありません。自分・お父さん・お母さん・兄弟・友達の名前と似顔絵（または写真）を登録できます。";
+    list.appendChild(d);
+    return;
+  }
+  const ordered = PEOPLE.slice().sort((a, b) => (a.role === "self" ? 0 : 1) - (b.role === "self" ? 0 : 1));
+  for (const p of ordered) {
+    const b = document.createElement("button");
+    b.className = "personCard" + (draftPerson && draftPerson.id === p.id ? " on" : "");
+    b.innerHTML = '<span class="pvis">' + personVisualHTML(p, 58) + '</span>' +
+      '<span><span class="pname">' + escapeHTML(p.name) + '</span><br><span class="prole">' +
+      escapeHTML(roleLabel(p.role)) + (p.photo ? "・写真" : "・似顔絵") + '</span></span>' +
+      (p.enabled ? "" : '<span class="poff">出さない</span>');
+    b.addEventListener("click", () => {
+      draftPerson = JSON.parse(JSON.stringify(p));
+      setNameMsg("");
+      renderNames();
+    });
+    list.appendChild(b);
+  }
+}
+function renderAvatarParts() {
+  const box = document.getElementById("avatarParts");
+  box.innerHTML = "";
+  for (const part of AVATAR_PARTS) {
+    const row = document.createElement("div"); row.className = "partRow";
+    const label = document.createElement("div"); label.className = "partLabel"; label.textContent = part.label;
+    const opts = document.createElement("div"); opts.className = "partOpts";
+    for (const o of part.options) {
+      const b = document.createElement("button");
+      b.className = "partOpt" + (draftPerson.avatar[part.key] === o.v ? " on" : "");
+      b.title = o.label; b.setAttribute("aria-label", part.label + "：" + o.label);
+      if (o.v.startsWith("#")) b.innerHTML = '<span class="swatch" style="background:' + o.v + '"></span>';
+      else b.textContent = o.label;
+      b.addEventListener("click", () => {
+        draftPerson.avatar[part.key] = o.v;
+        if (draftPerson.photo) setNameMsg("写真を表示中です。似顔絵のパーツは保存されています。「写真を消して似顔絵に戻す」で確認できます。");
+        renderNames(false);
+      });
+      opts.appendChild(b);
+    }
+    row.appendChild(label); row.appendChild(opts); box.appendChild(row);
+  }
+}
+function renderNames(keepMsg) {
+  if (!draftPerson) draftPerson = PEOPLE.length ? JSON.parse(JSON.stringify(PEOPLE[0])) : newDraft();
+  document.getElementById("editorTitle").textContent =
+    draftPerson.id ? roleLabel(draftPerson.role) + "の 編集" : "あたらしい 人";
+  const roleSel = document.getElementById("personRole");
+  if (!roleSel.children || !roleSel.children.length) {
+    roleSel.innerHTML = PERSON_ROLES.map(r => '<option value="' + r.id + '">' + r.label + '</option>').join("");
+  }
+  roleSel.value = draftPerson.role;
+  const nameInput = document.getElementById("personName");
+  if (nameInput.value !== draftPerson.name) nameInput.value = draftPerson.name;
+  document.getElementById("personEnabled").checked = draftPerson.enabled !== false;
+  document.getElementById("deletePhotoBtn").style.display = draftPerson.photo ? "" : "none";
+  document.getElementById("deletePersonBtn").style.display = draftPerson.id ? "" : "none";
+  renderPersonVisual(document.getElementById("avatarPreview"), draftPerson, 132);
+  renderPeopleList();
+  renderAvatarParts();
+  if (!keepMsg) { /* メッセージは操作側で設定する */ }
+}
+function refreshNameUI() {
+  syncNameWords();
+  if (typeof renderCover === "function") renderCover();
+}
+document.getElementById("nameSettingsBtn").addEventListener("click", () => { seTap(); show("names"); });
+document.getElementById("namePlayBtn").addEventListener("click", () => {
+  if (!enabledPeople().length) return;
+  ac(); seGood(); openLevel(nameLevel(), "intro");
+});
+document.getElementById("addPersonBtn").addEventListener("click", () => {
+  if (PEOPLE.length >= MAX_PEOPLE) { setNameMsg("登録できるのは" + MAX_PEOPLE + "人までです。"); return; }
+  draftPerson = newDraft();
+  setNameMsg("");
+  renderNames();
+  document.getElementById("personName").focus();
+});
+document.getElementById("personRole").addEventListener("change", e => {
+  draftPerson.role = e.target.value;
+  if (!draftPerson.id) draftPerson.avatar = defaultAvatar(draftPerson.role);
+  renderNames();
+});
+document.getElementById("personName").addEventListener("input", e => { draftPerson.name = e.target.value; });
+document.getElementById("personEnabled").addEventListener("change", e => { draftPerson.enabled = e.target.checked; });
+document.getElementById("savePersonBtn").addEventListener("click", () => {
+  const name = normalizePersonName(draftPerson.name);
+  if (!name) { setNameMsg("名前は ひらがな2〜8文字で入れてください（カタカナも自動で直します）。"); return; }
+  if (!draftPerson.id && PEOPLE.length >= MAX_PEOPLE) { setNameMsg("登録できるのは" + MAX_PEOPLE + "人までです。"); return; }
+  const before = JSON.stringify(PEOPLE);
+  const person = sanitizePerson(Object.assign({}, draftPerson, {
+    id: draftPerson.id || "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name
+  }));
+  const idx = PEOPLE.findIndex(p => p.id === person.id);
+  if (idx >= 0) PEOPLE[idx] = person; else PEOPLE.push(person);
+  if (!savePeople()) {
+    PEOPLE = JSON.parse(before);
+    setNameMsg("端末に保存できませんでした。写真の容量が大きい可能性があります。写真を消すか、人数を減らしてください。");
+    return;
+  }
+  draftPerson = JSON.parse(JSON.stringify(person));
+  refreshNameUI();
+  setNameMsg("保存しました。この端末の中だけに保存されています。", true);
+  renderNames(true);
+});
+document.getElementById("deletePersonBtn").addEventListener("click", () => {
+  if (!draftPerson.id) return;
+  if (!confirm(roleLabel(draftPerson.role) + "「" + draftPerson.name + "」を消しますか？")) return;
+  const before = JSON.stringify(PEOPLE);
+  PEOPLE = PEOPLE.filter(p => p.id !== draftPerson.id);
+  if (!savePeople()) { PEOPLE = JSON.parse(before); setNameMsg("消去を保存できませんでした。"); return; }
+  draftPerson = PEOPLE.length ? JSON.parse(JSON.stringify(PEOPLE[0])) : newDraft();
+  refreshNameUI();
+  setNameMsg("消しました。", true);
+  renderNames(true);
+});
+document.getElementById("deleteAllNamesBtn").addEventListener("click", () => {
+  if (!PEOPLE.length) { setNameMsg("登録はまだありません。"); return; }
+  if (!confirm("登録した名前と写真を、すべてこの端末から消しますか？")) return;
+  PEOPLE = [];
+  try { localStorage.removeItem(NAME_STORAGE_KEY); } catch (e) {}
+  draftPerson = newDraft();
+  refreshNameUI();
+  setNameMsg("名前と写真をすべて消しました。", true);
+  renderNames(true);
+});
+document.getElementById("deletePhotoBtn").addEventListener("click", () => {
+  draftPerson.photo = null;
+  setNameMsg("写真を外しました。「ほぞんする」で確定します。");
+  renderNames(true);
+});
+async function processPersonPhoto(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) { setNameMsg("画像ファイルを選んでください。"); return; }
+  if (file.size > 25 * 1024 * 1024) { setNameMsg("写真が大きすぎます。別の写真を選んでください。"); return; }
+  let bitmap = null, objectUrl = "";
+  try {
+    if (window.createImageBitmap) {
+      try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+      catch (e) { bitmap = await createImageBitmap(file); }
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      bitmap = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = objectUrl;
+      });
+    }
+    const sw = bitmap.width, sh = bitmap.height;
+    const side = Math.min(sw, sh);
+    const canvas = document.createElement("canvas");
+    canvas.width = 384; canvas.height = 384;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 384, 384);
+    ctx.drawImage(bitmap, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, 384, 384);
+    draftPerson.photo = canvas.toDataURL("image/jpeg", 0.82);
+    setNameMsg("写真を小さくして取り込みました。「ほぞんする」でこの端末だけに保存します。", true);
+    renderNames(true);
+  } catch (e) {
+    setNameMsg("写真を取り込めませんでした。別の写真で試してください。");
+  } finally {
+    if (bitmap && bitmap.close) bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+document.getElementById("personPhoto").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  processPersonPhoto(file);
+  e.target.value = "";
+});
 
 /* ===== データセット切替（ひらがな/カタカナ） ===== */
 const DS = {
@@ -947,6 +1427,7 @@ function show(id) {
   if (id === "cover") renderCover();
   if (id === "levels") renderLevels();
   if (id === "progressScr") renderChart();
+  if (id === "names") renderNames();
 }
 function openLevel(L, mode) {
   curLevel = L;
@@ -987,6 +1468,7 @@ function renderCover() {
     st.appendChild(d);
   });
   document.getElementById("teacherBtn").textContent = progress.unlockAll ? "せんせい用： レベルを もとにもどす" : "せんせい用： レベルを ぜんぶ ひらく";
+  document.getElementById("namePlayBtn").style.display = enabledPeople().length ? "" : "none";
 }
 document.getElementById("startBtn").addEventListener("click", () => { ac(); show("levels"); });
 document.getElementById("progressBtn").addEventListener("click", () => { seTap(); show("progressScr"); });
@@ -1051,8 +1533,27 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 /* ===== もじ紹介 ===== */
 function renderIntro() {
   show("intro");
-  document.getElementById("introTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " の もじ";
   const grid = document.getElementById("introGrid"); grid.innerHTML = "";
+  if (curLevel.n === NAME_LEVEL_N) {
+    document.getElementById("introTitle").textContent = "なまえの しょうかい";
+    enabledPeople().forEach((p, i) => {
+      const b = document.createElement("button");
+      b.className = "personIntroCard";
+      b.style.animationDelay = Math.min(i * 0.04, 0.3) + "s";
+      const dispName = MODE === "kata" ? toKata(p.name) : p.name;
+      const nameSize = [...dispName].length <= 4 ? 34 : [...dispName].length <= 6 ? 28 : 23;
+      b.innerHTML = '<span class="pvis">' + personVisualHTML(p, 132) + '</span>' +
+        '<div class="pname" style="font-size:' + nameSize + 'px">' + escapeHTML(dispName) + '</div>' +
+        '<div class="prole">' + escapeHTML(roleLabel(p.role)) + '</div>';
+      b.addEventListener("click", ev => {
+        seTap(); speak(roleLabel(p.role) + "、" + p.name);
+        const r = b.getBoundingClientRect(); spawnStars(r.left + r.width / 2, r.top + r.height / 2, 5);
+      });
+      grid.appendChild(b);
+    });
+    return;
+  }
+  document.getElementById("introTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " の もじ";
   const small = curLevel.focus.length > 12;
   curLevel.focus.forEach((k, i) => {
     const b = document.createElement("button");
@@ -1114,6 +1615,8 @@ let idleTimer = null, gFail = 0, flying = false;
 const WORD_POOL_STEP = 2;
 const wordPoolStart = L => Math.min(L.words.length, L.n === 8 ? 7 : 5);
 function orderedLevelWords(L) {
+  /* なまえは登録順（自分が先頭）を尊重し、「すこしずつ」でもその順に開く */
+  if (L.n === NAME_LEVEL_N) return L.words.slice();
   const rank = new Map(L.words.map((id, i) => [id, [tierOf(id), [...WORDS[id]].length, i]]));
   const byRank = (a, b) => { const x = rank.get(a), y = rank.get(b); return x[0]-y[0] || x[1]-y[1] || x[2]-y[2]; };
   const rest = L.words.slice().sort(byRank);
@@ -1216,7 +1719,12 @@ function planSessionBlanks(queue, L) {
   const cap = i => Math.min(BLANK_MAX, cand[i].length);
   const charAt = (i, p) => WORDS[queue[i]][p];
   if (stage === 0) {
-    cand.forEach((ps, i) => ps.slice(0, BLANK_MAX).forEach(p => assigned[i].add(p)));
+    if (L.n === NAME_LEVEL_N) {
+      /* 名前は最初、頭の1文字だけを固定で隠す（全部隠すと難しすぎるため） */
+      cand.forEach((ps, i) => { if (ps.length) assigned[i].add(ps[0]); });
+    } else {
+      cand.forEach((ps, i) => ps.slice(0, BLANK_MAX).forEach(p => assigned[i].add(p)));
+    }
   } else {
     const targets = blankTargetChars(L).filter(c =>
       cand.some((ps, i) => ps.some(p => charAt(i, p) === c)));
@@ -1292,8 +1800,15 @@ function planSessionBlanks(queue, L) {
 
 function startWordSession() {
   show("game");
-  document.getElementById("gameTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " の ことば";
-  const queue = shuffle(openWords(curLevel));
+  document.getElementById("gameTitle").textContent = curLevel.n === NAME_LEVEL_N
+    ? "なまえの ことば" : "レベル" + curLevel.n + "：" + curLevel.name + " の ことば";
+  let queue = shuffle(openWords(curLevel));
+  if (curLevel.n === NAME_LEVEL_N && queue.length && queue.length < 5) {
+    /* 登録が少なくても1回で終わらないよう、開いている名前だけで5問にする */
+    const base = queue.slice();
+    while (queue.length < 5) queue = queue.concat(shuffle(base.slice()));
+    queue = queue.slice(0, 5);
+  }
   gSession = { queue, blanks: planSessionBlanks(queue, curLevel), idx: 0, fails: 0 };
   loadGameWord();
 }
@@ -1320,7 +1835,23 @@ function loadGameWord() {
   const needed = blanks.map(i => chars[i]);
   gTiles = buildGameTiles(needed, wordStr);
   gFail = 0;
-  document.getElementById("picImg").src = IMG[id] || "";
+  const person = personByWordId(id);
+  const picImg = document.getElementById("picImg");
+  const picAvatar = document.getElementById("picAvatar");
+  const picRole = document.getElementById("picRole");
+  if (person) {
+    picImg.style.display = "none"; picImg.src = "";
+    renderPersonVisual(picAvatar, person, 232);
+    picRole.textContent = roleLabel(person.role) + "の なまえ";
+    picRole.style.display = "block";
+  } else {
+    picAvatar.style.display = "none"; picAvatar.innerHTML = "";
+    picRole.style.display = "none";
+    picImg.style.display = "";
+    picImg.src = IMG[id] || "";
+  }
+  document.getElementById("slots").className = chars.length >= 7 ? "compact" : "";
+  document.getElementById("tiles").className = chars.length >= 7 ? "compact" : "";
   const dots = document.getElementById("wordDots"); dots.innerHTML = "";
   gSession.queue.forEach((_, i) => { const d = document.createElement("i"); if (i < gSession.idx) d.className = "done"; if (i === gSession.idx) d.className = "now"; dots.appendChild(d); });
   setMascot("gameMascot", "normal");
@@ -1504,7 +2035,8 @@ function genCheck(L, difficulty = difficultySelect.value) {
 let cSession = null;
 function startCheck() {
   show("check");
-  document.getElementById("checkTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " チェック";
+  document.getElementById("checkTitle").textContent = curLevel.n === NAME_LEVEL_N
+    ? "なまえ チェック" : "レベル" + curLevel.n + "：" + curLevel.name + " チェック";
   markIntro(curLevel.focus);
   cSession = { qs: genCheck(curLevel), qi: 0, score: 0, results: [], lock: false };
   renderCheckQ();
@@ -1523,8 +2055,23 @@ function renderCheckQ() {
   document.getElementById("qPic").style.display = isWord ? "" : "none";
   document.getElementById("qWord").style.display = isWord ? "" : "none";
   if (isWord) {
-    document.getElementById("qPicImg").src = IMG[q.wordId] || "";
+    const person = personByWordId(q.wordId);
+    const qImg = document.getElementById("qPicImg");
+    const qAvatar = document.getElementById("qAvatar");
+    const qRole = document.getElementById("qRole");
+    if (person) {
+      qImg.style.display = "none"; qImg.src = "";
+      renderPersonVisual(qAvatar, person, 188);
+      qRole.textContent = roleLabel(person.role) + "の なまえ";
+      qRole.style.display = "block";
+    } else {
+      qAvatar.style.display = "none"; qAvatar.innerHTML = "";
+      qRole.style.display = "none";
+      qImg.style.display = "";
+      qImg.src = IMG[q.wordId] || "";
+    }
     const w = document.getElementById("qWord"); w.innerHTML = "";
+    w.className = [...q.wordStr].length >= 7 ? "compact" : "";
     [...q.wordStr].forEach((c, i) => {
       const d = document.createElement("div");
       const missing = i >= q.pos && i < q.pos + q.answer.length;
@@ -1583,7 +2130,10 @@ document.getElementById("qReplay").addEventListener("click", () => {
 function finishCheck() {
   const passed = cSession.score >= Math.ceil(cSession.qs.length * 0.75);
   if (passed) {
-    curLevel.focus.forEach(k => { progress.mastered[k] = 1; progress.intro[k] = 1; });
+    curLevel.focus.forEach(k => {
+      if (ALL_ITEMS.includes(k)) progress.mastered[k] = 1;
+      progress.intro[k] = 1;
+    });
     if (!progress.cleared.includes(curLevel.n)) progress.cleared.push(curLevel.n);
     saveProgress();
     seClear(); confettiBurst();
@@ -1591,7 +2141,7 @@ function finishCheck() {
   const harder = passed ? nextDifficulty() : null;
   const upgraded = Boolean(harder && automaticDifficulty.checked && cSession.score === cSession.qs.length);
   if (upgraded) setChoiceDifficulty(harder);
-  const nextL = LEVELS.find(L => L.n === curLevel.n + 1);
+  const nextL = curLevel.n === NAME_LEVEL_N ? null : LEVELS.find(L => L.n === curLevel.n + 1 && L.n !== NAME_LEVEL_N);
   const reward = cSession.score === cSession.qs.length ? onEasyClear(curLevel, 'check') : { gained: 0, stageUp: 0 };
   const gainedWords = reward.gained;
   showResult({
