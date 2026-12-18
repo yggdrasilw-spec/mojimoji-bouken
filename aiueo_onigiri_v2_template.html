@@ -496,7 +496,7 @@ const WORDS_H = {
   ike:"いけ", ishi:"いし", ki:"き", kusa:"くさ", koma:"こま", buranko:"ぶらんこ",
   panda:"ぱんだ", kabutomushi:"かぶとむし", hitsuji:"ひつじ", gorira:"ごりら", basu:"ばす",
   terebi:"てれび", aisu:"あいす", kamera:"かめら", tomato:"とまと", tento:"てんと",
-  gumi:"ぐみ", kaze:"かぜ", hanaji:"はなぢ", mikazuki:"みかづき", biizu:"びーず", puuru:"ぷーる",
+  gumi:"ぐみ", kaze:"かぜ", hanaji:"はなぢ", mikazuki:"みかづき", chijimu:"ちぢむ", tsuzuku:"つづく", biizu:"びーず", puuru:"ぷーる",
   doa:"どあ", beddo:"べっど", piano:"ぴあの", zerii:"ぜりー",
 };
 
@@ -624,7 +624,7 @@ const WORDS_K = {
   ike:"イケ", ishi:"イシ", ki:"キ", kusa:"クサ", koma:"コマ", buranko:"ブランコ",
   ame:"アメ", onigiri:"オニギリ", kasa:"カサ", tegami:"テガミ", tori:"トリ",
   megane:"メガネ", yukidaruma:"ユキダルマ", boushi:"ボウシ", bentou:"ベントウ", ringo:"リンゴ",
-  gumi:"グミ", kaze:"カゼ", hanaji:"ハナヂ", mikazuki:"ミカヅキ", biizu:"ビーズ", puuru:"プール",
+  gumi:"グミ", kaze:"カゼ", hanaji:"ハナヂ", mikazuki:"ミカヅキ", chijimu:"チヂム", tsuzuku:"ツヅク", biizu:"ビーズ", puuru:"プール",
   doa:"ドア", beddo:"ベッド", piano:"ピアノ", geemu:"ゲーム", zasshi:"ザッシ",
 };
 const LEVELS_K = [
@@ -644,6 +644,8 @@ const LEVELS_K = [
 LEVELS_K.forEach(L => { if (!L.blankChars) L.blankChars = L.focus; L.checkItems = (L.n === 12) ? [] : L.focus; });
 
 /* ===== 追加語彙のレベル割り当て（2026-12-19、非破壊追加） =====
+   ぢ・づは名詞が少ないため例外的に動詞ちぢむ・つづくも収録（tier3、最後に開く）。
+   のりは糊でなく海苔の絵（語彙は「のり」のまま）。
    既存のレベル定義・語彙・進捗は変更せず、末尾へ追加する。
    tier: 語彙の段階。1=短く身近、2=少し長い、3=長い。
    既存語彙は tier 1（先に開く）。「すこしずつ」では tier 順に開かれる。 */
@@ -651,11 +653,11 @@ const EXTRA_WORD_LEVELS = {
   hira: { 1:["ie","umi","ike","ishi","aisu"], 2:["kagi","kame","kao","ki","kusa","koma","kureyon","kabutomushi","kamera"],
           4:["taiko","te","tonbo","tamago","terebi","tomato","tento"], 5:["niku","nori"],
           6:["ha","hasami","hata","fuku","hitsuji"], 7:["mado","mame","me"], 8:["yane","yubi"],
-          10:["gohan","buranko","panda","gorira","basu","gumi","kaze","hanaji","mikazuki","biizu","puuru","doa","beddo","piano","zerii"], 11:["ocha"], 12:["nooto"] },
+          10:["gohan","buranko","panda","gorira","basu","gumi","kaze","hanaji","mikazuki","biizu","puuru","doa","beddo","piano","zerii","chijimu","tsuzuku"], 11:["ocha"], 12:["nooto"] },
   kata: { 1:["ie","umi","ike","ishi","ame","onigiri"], 2:["kagi","kame","kao","ki","kusa","koma","kureyon","kasa"],
           4:["taiko","te","tonbo","tamago","tegami","tori"], 5:["niku","nori"],
           6:["ha","hasami","hata","fuku"], 7:["mado","mame","me","megane"], 8:["yane","yubi","yukidaruma","ringo"],
-          10:["gohan","buranko","boushi","bentou","gumi","kaze","hanaji","mikazuki","biizu","puuru","doa","beddo","piano","geemu","zasshi","pengin"], 11:["ocha"], 12:["nooto"] }
+          10:["gohan","buranko","boushi","bentou","gumi","kaze","hanaji","mikazuki","biizu","puuru","doa","beddo","piano","geemu","zasshi","pengin","chijimu","tsuzuku"], 11:["ocha"], 12:["nooto"] }
 };
 for (const [modeName, levels] of [["hira", LEVELS_H], ["kata", LEVELS_K]]) {
   for (const [n, ids] of Object.entries(EXTRA_WORD_LEVELS[modeName])) {
@@ -667,7 +669,7 @@ const WORD_TIER = {
   taiko:2, tonbo:2, hasami:2, tamago:2, ocha:2, gohan:2, kusa:2, aisu:2, kamera:2, tomato:2, tento:2,
   panda:2, hitsuji:2, gorira:2, terebi:2, ame:2, kasa:2, tegami:2, tori:2, megane:2, bentou:2,
   kureyon:3, nooto:3, buranko:3, kabutomushi:3, yukidaruma:3, onigiri:3, boushi:3, hanaji:2, mikazuki:2,
-  biizu:2, puuru:2, piano:2, zerii:2, geemu:2, zasshi:2, beddo:2
+  biizu:2, puuru:2, piano:2, zerii:2, geemu:2, zasshi:2, beddo:2, chijimu:3, tsuzuku:3
 };
 const tierOf = id => WORD_TIER[id] || 1;
 

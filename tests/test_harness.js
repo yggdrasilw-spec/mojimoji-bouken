@@ -51,10 +51,11 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
 
 (async () => {
   /* ===== ひらがな ===== */
-  ok(Object.keys(WORDS_H).length === 208, "WORDS_H=208");
-  ok(Object.keys(WORDS_K).length === 200, "WORDS_K=200");
-  ok(Object.keys(IMG).length === 246, "IMG=246, got " + Object.keys(IMG).length);
-  ok(!WORDS_H.chijimu && !WORDS_H.tsuzuku && !WORDS_K.chijimu && !WORDS_K.tsuzuku, "verbs removed");
+  ok(Object.keys(WORDS_H).length === 210, "WORDS_H=210");
+  ok(Object.keys(WORDS_K).length === 202, "WORDS_K=202");
+  ok(Object.keys(IMG).length === 248, "IMG=248, got " + Object.keys(IMG).length);
+  ok(WORDS_H.chijimu === "ちぢむ" && WORDS_H.tsuzuku === "つづく" && WORDS_K.chijimu === "チヂム" && WORDS_K.tsuzuku === "ツヅク", "ji/zu verb exception");
+  ok(tierOf("chijimu") === 3 && tierOf("tsuzuku") === 3 && tierOf("hanaji") === 2 && tierOf("mikazuki") === 2, "ji/zu verbs open last (tier3)");
   ok(WORDS_H.hanaji === "はなぢ" && WORDS_H.mikazuki === "みかづき" && WORDS_K.hanaji === "ハナヂ" && WORDS_K.mikazuki === "ミカヅキ", "noun coverage for ji/zu");
   ok(ALL_ITEMS_H.length === 106 && ALL_ITEMS_K.length === 106, "ALL_ITEMS 106/106");
   ok(SEION_ROWS_K[0].join("") === "アイウエオ", "SEION_ROWS_K");
