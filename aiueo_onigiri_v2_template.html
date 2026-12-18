@@ -412,7 +412,14 @@
         <div class="editorTop">
           <div id="avatarPreview"></div>
           <div class="editorFields">
-            <label>だれ？ <select id="personRole"></select></label>
+            <label>カテゴリー <input id="personRole" type="text" maxlength="12" autocomplete="off" list="roleSuggestions" placeholder="自由に書けます（れい：じぶん）"></label>
+            <datalist id="roleSuggestions">
+              <option value="じぶん"></option><option value="おとうさん"></option><option value="おかあさん"></option>
+              <option value="おにいさん"></option><option value="おねえさん"></option><option value="おとうと"></option>
+              <option value="いもうと"></option><option value="きょうだい"></option><option value="おじいさん"></option>
+              <option value="おばあさん"></option><option value="ともだち"></option><option value="せんせい"></option>
+              <option value="かぞく"></option>
+            </datalist>
             <label>なまえ <input id="personName" type="text" maxlength="8" autocomplete="off" placeholder="ひらがなで（れい：はなこ）"></label>
             <label class="checkLabel"><input id="personEnabled" type="checkbox" checked> なまえの問題に出す</label>
             <div class="photoRow">
@@ -834,15 +841,18 @@ const tierOf = id => WORD_TIER[id] || 1;
 const NAME_STORAGE_KEY = "mojimoji-names-v1";
 const NAME_LEVEL_N = 13;
 const MAX_PEOPLE = 10;
-const PERSON_ROLES = [
-  { id: "self", label: "じぶん" }, { id: "father", label: "おとうさん" },
-  { id: "mother", label: "おかあさん" }, { id: "brother", label: "おにいさん" },
-  { id: "sister", label: "おねえさん" }, { id: "youngerBrother", label: "おとうと" },
-  { id: "youngerSister", label: "いもうと" }, { id: "sibling", label: "きょうだい" },
-  { id: "grandfather", label: "おじいさん" }, { id: "grandmother", label: "おばあさん" },
-  { id: "friend", label: "ともだち" }, { id: "teacher", label: "せんせい" }, { id: "family", label: "かぞく" }
-];
-const roleLabel = id => (PERSON_ROLES.find(r => r.id === id) || PERSON_ROLES[PERSON_ROLES.length - 1]).label;
+/* カテゴリーは固定の選択肢にせず自由入力にする（候補は datalist で提示）。
+   旧版の固定IDで保存されたデータは表示名へ移行する。 */
+const LEGACY_ROLE_LABELS = { self: "じぶん", father: "おとうさん", mother: "おかあさん",
+  brother: "おにいさん", sister: "おねえさん", youngerBrother: "おとうと",
+  youngerSister: "いもうと", sibling: "きょうだい", grandfather: "おじいさん",
+  grandmother: "おばあさん", friend: "ともだち", teacher: "せんせい", family: "かぞく" };
+const ROLE_SUGGESTIONS = Object.values(LEGACY_ROLE_LABELS);
+function normalizeRole(raw) {
+  const s = String(raw || "").trim().replace(/[\u0000-\u001f<>]/g, "").slice(0, 12);
+  return LEGACY_ROLE_LABELS[s] || s || "かぞく";
+}
+const roleLabel = role => normalizeRole(role);
 const AVATAR_PARTS = [
   { key: "skin", label: "はだ", options: [
     { v: "#ffe3c2", label: "うすい" }, { v: "#ffd3a6", label: "ふつう" },
@@ -874,16 +884,16 @@ const AVATAR_PARTS = [
 function defaultAvatar(role) {
   const base = { skin: "#ffd3a6", hair: "short", hairColor: "#333333", eyes: "round",
     mouth: "smile", glasses: "none", accessory: "none", shirt: "#1982c4" };
-  if (role === "mother" || role === "sister" || role === "youngerSister")
+  if (["おかあさん", "おねえさん", "いもうと"].includes(role))
     return Object.assign(base, { hair: "bob", shirt: "#ff8fa3", accessory: "flower" });
-  if (role === "grandmother")
+  if (role === "おばあさん")
     return Object.assign(base, { hair: "bun", hairColor: "#b8b8b8", shirt: "#c39bd3" });
-  if (role === "grandfather")
+  if (role === "おじいさん")
     return Object.assign(base, { hair: "none", hairColor: "#b8b8b8", glasses: "round", shirt: "#8ac926" });
-  if (role === "father") return Object.assign(base, { shirt: "#8ac926" });
-  if (role === "self") return Object.assign(base, { shirt: "#ffb703", accessory: "star" });
-  if (role === "friend") return Object.assign(base, { hair: "cap", shirt: "#ff595e" });
-  if (role === "teacher") return Object.assign(base, { hair: "bun", glasses: "round", shirt: "#1982c4" });
+  if (role === "おとうさん") return Object.assign(base, { shirt: "#8ac926" });
+  if (role === "じぶん") return Object.assign(base, { shirt: "#ffb703", accessory: "star" });
+  if (role === "ともだち") return Object.assign(base, { hair: "cap", shirt: "#ff595e" });
+  if (role === "せんせい") return Object.assign(base, { hair: "bun", glasses: "round", shirt: "#1982c4" });
   return base;
 }
 function sanitizeAvatar(a, role) {
@@ -904,7 +914,7 @@ function sanitizePerson(p) {
   if (!p || typeof p !== "object") return null;
   const name = normalizePersonName(p.name);
   if (!name) return null;
-  const role = PERSON_ROLES.some(r => r.id === p.role) ? p.role : "family";
+  const role = normalizeRole(p.role);
   const photo = typeof p.photo === "string" && p.photo.length < 600000 &&
     /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : null;
   return { id: String(p.id || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) ||
@@ -929,7 +939,7 @@ function savePeople() {
   catch (e) { return false; }
 }
 const enabledPeople = () => PEOPLE.filter(p => p.enabled)
-  .slice().sort((a, b) => (a.role === "self" ? 0 : 1) - (b.role === "self" ? 0 : 1));
+  .slice().sort((a, b) => (roleLabel(a.role) === "じぶん" ? 0 : 1) - (roleLabel(b.role) === "じぶん" ? 0 : 1));
 const personWordId = p => "__name_" + p.id;
 const personByWordId = id => PEOPLE.find(p => personWordId(p) === id) || null;
 function syncNameWords() {
@@ -952,7 +962,7 @@ function escapeHTML(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function avatarSVG(avatar, size) {
-  const a = sanitizeAvatar(avatar, "family");
+  const a = sanitizeAvatar(avatar, "かぞく");
   const ink = "#26355d";
   let hairBack = "", hairFront = "";
   if (a.hair === "long") hairBack = '<path d="M42 92 Q38 34 100 30 Q162 34 158 92 L164 168 Q132 154 128 118 L72 118 Q68 154 36 168 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
@@ -1005,9 +1015,9 @@ function renderPersonVisual(el, person, size) {
 /* 設定画面の編集状態（保存するまで PEOPLE には反映しない） */
 let draftPerson = null;
 function suggestedRole() {
-  for (const r of ["self", "father", "mother", "sibling", "friend", "teacher"])
-    if (!PEOPLE.some(p => p.role === r)) return r;
-  return "friend";
+  for (const r of ["じぶん", "おとうさん", "おかあさん", "きょうだい", "ともだち", "せんせい"])
+    if (!PEOPLE.some(p => roleLabel(p.role) === r)) return r;
+  return "ともだち";
 }
 function newDraft(role) {
   const r = role || suggestedRole();
@@ -1029,7 +1039,7 @@ function renderPeopleList() {
     list.appendChild(d);
     return;
   }
-  const ordered = PEOPLE.slice().sort((a, b) => (a.role === "self" ? 0 : 1) - (b.role === "self" ? 0 : 1));
+  const ordered = PEOPLE.slice().sort((a, b) => (roleLabel(a.role) === "じぶん" ? 0 : 1) - (roleLabel(b.role) === "じぶん" ? 0 : 1));
   for (const p of ordered) {
     const b = document.createElement("button");
     b.className = "personCard" + (draftPerson && draftPerson.id === p.id ? " on" : "");
@@ -1072,11 +1082,8 @@ function renderNames(keepMsg) {
   if (!draftPerson) draftPerson = PEOPLE.length ? JSON.parse(JSON.stringify(PEOPLE[0])) : newDraft();
   document.getElementById("editorTitle").textContent =
     draftPerson.id ? roleLabel(draftPerson.role) + "の 編集" : "あたらしい 人";
-  const roleSel = document.getElementById("personRole");
-  if (!roleSel.children || !roleSel.children.length) {
-    roleSel.innerHTML = PERSON_ROLES.map(r => '<option value="' + r.id + '">' + r.label + '</option>').join("");
-  }
-  roleSel.value = draftPerson.role;
+  const roleInput = document.getElementById("personRole");
+  if (roleInput.value !== draftPerson.role) roleInput.value = draftPerson.role;
   const nameInput = document.getElementById("personName");
   if (nameInput.value !== draftPerson.name) nameInput.value = draftPerson.name;
   document.getElementById("personEnabled").checked = draftPerson.enabled !== false;
@@ -1103,8 +1110,9 @@ document.getElementById("addPersonBtn").addEventListener("click", () => {
   renderNames();
   document.getElementById("personName").focus();
 });
+document.getElementById("personRole").addEventListener("input", e => { draftPerson.role = e.target.value; });
 document.getElementById("personRole").addEventListener("change", e => {
-  draftPerson.role = e.target.value;
+  draftPerson.role = normalizeRole(e.target.value);
   if (!draftPerson.id) draftPerson.avatar = defaultAvatar(draftPerson.role);
   renderNames();
 });

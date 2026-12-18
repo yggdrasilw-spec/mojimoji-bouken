@@ -301,10 +301,13 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(normalizePersonName("花子") === "" && normalizePersonName("あ") === "" &&
      normalizePersonName("あいうえおかきくけ") === "" && normalizePersonName("ゃまだ") === "",
      "name validation rejects kanji/short/long/leading small");
-  ok(PERSON_ROLES.some(r => r.id === "self") && PERSON_ROLES.some(r => r.id === "father") &&
-     PERSON_ROLES.some(r => r.id === "mother") && PERSON_ROLES.some(r => r.id === "sibling") &&
-     PERSON_ROLES.some(r => r.id === "friend") && PERSON_ROLES.some(r => r.id === "teacher"), "roles include self/father/mother/sibling/friend/teacher");
+  ok(["じぶん","おとうさん","おかあさん","きょうだい","ともだち","せんせい"].every(r => ROLE_SUGGESTIONS.includes(r)),
+     "role suggestions include self/father/mother/sibling/friend/teacher");
   ok(MAX_PEOPLE === 10, "people slots = 10");
+  ok(normalizeRole("  となりの おばちゃん ") === "となりの おばちゃん", "free-form category kept");
+  ok(normalizeRole("teacher") === "せんせい" && normalizeRole("") === "かぞく", "legacy role id migrated / empty defaults");
+  ok(sanitizePerson({ id: "x3", name: "はなこ", role: "ピアノの先生" }).role === "ピアノの先生",
+     "custom category saved as-is");
   for (const part of AVATAR_PARTS) for (const o of part.options) {
     const av = defaultAvatar("self"); av[part.key] = o.v;
     const svg = avatarSVG(av, 120);
