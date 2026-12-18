@@ -402,7 +402,7 @@
     <div class="namesNote">名前と写真は この端末の中だけに保存されます。外部へ送信されません。</div>
     <div id="namesMain">
       <div id="peoplePanel">
-        <h3>とうろくした 人</h3>
+        <h3>とうろくした 人 <span id="peopleCount" style="font-size:18px;color:#47608f"></span></h3>
         <div id="peopleList"></div>
         <button id="addPersonBtn" class="bigbtn green">＋ あたらしい 人</button>
         <button id="deleteAllNamesBtn">名前と写真を ぜんぶ消す</button>
@@ -833,14 +833,14 @@ const tierOf = id => WORD_TIER[id] || 1;
    これにより既存語彙の開く順序・五十音網羅・進捗を壊さない。 */
 const NAME_STORAGE_KEY = "mojimoji-names-v1";
 const NAME_LEVEL_N = 13;
-const MAX_PEOPLE = 12;
+const MAX_PEOPLE = 10;
 const PERSON_ROLES = [
   { id: "self", label: "じぶん" }, { id: "father", label: "おとうさん" },
   { id: "mother", label: "おかあさん" }, { id: "brother", label: "おにいさん" },
   { id: "sister", label: "おねえさん" }, { id: "youngerBrother", label: "おとうと" },
   { id: "youngerSister", label: "いもうと" }, { id: "sibling", label: "きょうだい" },
   { id: "grandfather", label: "おじいさん" }, { id: "grandmother", label: "おばあさん" },
-  { id: "friend", label: "ともだち" }, { id: "family", label: "かぞく" }
+  { id: "friend", label: "ともだち" }, { id: "teacher", label: "せんせい" }, { id: "family", label: "かぞく" }
 ];
 const roleLabel = id => (PERSON_ROLES.find(r => r.id === id) || PERSON_ROLES[PERSON_ROLES.length - 1]).label;
 const AVATAR_PARTS = [
@@ -883,6 +883,7 @@ function defaultAvatar(role) {
   if (role === "father") return Object.assign(base, { shirt: "#8ac926" });
   if (role === "self") return Object.assign(base, { shirt: "#ffb703", accessory: "star" });
   if (role === "friend") return Object.assign(base, { hair: "cap", shirt: "#ff595e" });
+  if (role === "teacher") return Object.assign(base, { hair: "bun", glasses: "round", shirt: "#1982c4" });
   return base;
 }
 function sanitizeAvatar(a, role) {
@@ -1004,7 +1005,7 @@ function renderPersonVisual(el, person, size) {
 /* 設定画面の編集状態（保存するまで PEOPLE には反映しない） */
 let draftPerson = null;
 function suggestedRole() {
-  for (const r of ["self", "father", "mother", "sibling", "friend"])
+  for (const r of ["self", "father", "mother", "sibling", "friend", "teacher"])
     if (!PEOPLE.some(p => p.role === r)) return r;
   return "friend";
 }
@@ -1018,12 +1019,13 @@ function setNameMsg(text, okMsg) {
   el.className = okMsg ? "ok" : "";
 }
 function renderPeopleList() {
+  document.getElementById("peopleCount").textContent = "（" + PEOPLE.length + "／" + MAX_PEOPLE + "人）";
   const list = document.getElementById("peopleList");
   list.innerHTML = "";
   if (!PEOPLE.length) {
     const d = document.createElement("div");
     d.className = "peopleEmpty";
-    d.textContent = "まだ登録がありません。自分・お父さん・お母さん・兄弟・友達の名前と似顔絵（または写真）を登録できます。";
+    d.textContent = "まだ登録がありません。自分・お父さん・お母さん・兄弟・友達・先生など、10人まで名前と似顔絵（または写真）を登録できます。";
     list.appendChild(d);
     return;
   }

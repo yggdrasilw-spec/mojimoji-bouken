@@ -303,7 +303,8 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      "name validation rejects kanji/short/long/leading small");
   ok(PERSON_ROLES.some(r => r.id === "self") && PERSON_ROLES.some(r => r.id === "father") &&
      PERSON_ROLES.some(r => r.id === "mother") && PERSON_ROLES.some(r => r.id === "sibling") &&
-     PERSON_ROLES.some(r => r.id === "friend"), "roles include self/father/mother/sibling/friend");
+     PERSON_ROLES.some(r => r.id === "friend") && PERSON_ROLES.some(r => r.id === "teacher"), "roles include self/father/mother/sibling/friend/teacher");
+  ok(MAX_PEOPLE === 10, "people slots = 10");
   for (const part of AVATAR_PARTS) for (const o of part.options) {
     const av = defaultAvatar("self"); av[part.key] = o.v;
     const svg = avatarSVG(av, 120);
