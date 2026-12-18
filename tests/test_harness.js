@@ -298,9 +298,12 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   /* ===== なまえ・にがおえ・写真（端末内保存） ===== */
   ok(normalizePersonName("ハナコ") === "はなこ", "name normalize kata->hira");
   ok(normalizePersonName(" りゅう すけ ") === "りゅうすけ", "name normalize spaces");
-  ok(normalizePersonName("花子") === "" && normalizePersonName("あ") === "" &&
-     normalizePersonName("あいうえおかきくけ") === "" && normalizePersonName("ゃまだ") === "",
-     "name validation rejects kanji/short/long/leading small");
+  ok(normalizePersonName("あ") === "あ" && normalizePersonName("ア") === "あ",
+     "one-char name accepted (hira/kata)");
+  ok(normalizePersonName("花子") === "" &&
+     normalizePersonName("あいうえおかきくけ") === "" && normalizePersonName("ゃまだ") === "" &&
+     normalizePersonName("ゃ") === "" && normalizePersonName("ー") === "",
+     "name validation rejects kanji/long/leading small");
   ok(["じぶん","おとうさん","おかあさん","きょうだい","ともだち","せんせい"].every(r => ROLE_SUGGESTIONS.includes(r)),
      "role suggestions include self/father/mother/sibling/friend/teacher");
   ok(MAX_PEOPLE === 10, "people slots = 10");
@@ -357,6 +360,57 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(document.getElementById("avatarPreview").innerHTML.includes("<img"), "photo preview rendered");
   draftPerson.photo = null; renderNames();
   ok(document.getElementById("avatarPreview").innerHTML.includes("<svg"), "avatar preview after photo removal");
+  /* 1文字の名前も登録・出題できる */
+  PEOPLE = [sanitizePerson({ id: "one", name: "あ", role: "じぶん" })];
+  ok(PEOPLE[0] && PEOPLE[0].name === "あ", "one-char person sanitized");
+  syncNameWords();
+  MODE = "hira"; bindDS();
+  progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  wordPoolSelect.value = 'all';
+  const NL1 = nameLevel();
+  ok(NL1.words.length === 1 && WORDS[NL1.words[0]] === "あ" && NL1.checkItems.join("") === "あ",
+     "one-char name level");
+  ok(JSON.stringify(planSessionBlanks(NL1.words, NL1)) === JSON.stringify([[0]]),
+     "one-char name blank is the only char");
+  const oneQs = genCheck(NL1);
+  ok(oneQs.length === 5 && oneQs.every(q => q.answer === "あ" && q.choices.includes("あ")),
+     "one-char name check generation");
+  curLevel = NL1; startWordSession();
+  ok(gSession.queue.length === 5 && gSlots.length === 1 && gSlots[0].blank,
+     "one-char name word session");
+  /* 名前チェック合格でも通常レベルの「おぼえた」扱いにしない */
+  progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  curLevel = NL1;
+  cSession = { qs: oneQs, qi: oneQs.length, score: oneQs.length, results: oneQs.map(() => true), lock: false };
+  finishCheck();
+  ok(Object.keys(progress.mastered).length === 0 && Object.keys(progress.intro).length === 0 &&
+     !progress.cleared.includes(13),
+     "name check pass does not mark mastered/intro/cleared");
+  ok(blankStageOf(NL1) === 1, "name check perfect still advances blank stage");
+  /* 通常レベルのチェック合格は従来どおり「おぼえた」になる */
+  curLevel = LEVELS[0];
+  const normalQs = genCheck(curLevel);
+  cSession = { qs: normalQs, qi: normalQs.length, score: normalQs.length, results: normalQs.map(() => true), lock: false };
+  finishCheck();
+  ok(curLevel.focus.every(k => progress.mastered[k]) && progress.cleared.includes(1),
+     "normal check pass still marks mastered/cleared");
+  /* 写真の切り取り位置：端の顔も入れられる（左右・上下の端まで届く） */
+  const cropWide = { sw: 1000, sh: 500, baseScale: Math.max(PHOTO_CROP_VIEW / 1000, PHOTO_CROP_VIEW / 500), scale: 0, x: 0, y: 0 };
+  centerPhotoCrop(cropWide);
+  let rect = photoCropRect(cropWide);
+  ok(rect.side === 500 && rect.sx === 250 && rect.sy === 0, "photo crop center (wide)");
+  cropWide.x = 0; rect = photoCropRect(cropWide);
+  ok(rect.sx === 0, "photo crop reaches left edge (face at left)");
+  cropWide.x = -9999; rect = photoCropRect(cropWide);
+  ok(rect.sx === 500 && cropWide.x === PHOTO_CROP_VIEW - 1000 * cropWide.scale,
+     "photo crop reaches right edge and clamps");
+  centerPhotoCrop(cropWide); setPhotoCropZoom(cropWide, 200); rect = photoCropRect(cropWide);
+  ok(rect.side === 250 && rect.sx === 375 && rect.sy === 125, "photo crop zoom keeps center");
+  const cropTall = { sw: 500, sh: 1000, baseScale: Math.max(PHOTO_CROP_VIEW / 500, PHOTO_CROP_VIEW / 1000), scale: 0, x: 0, y: 0 };
+  centerPhotoCrop(cropTall); cropTall.y = 0; rect = photoCropRect(cropTall);
+  ok(rect.sy === 0 && rect.side === 500, "photo crop reaches top edge (face at top)");
+  cropTall.y = -9999; rect = photoCropRect(cropTall);
+  ok(rect.sy === 500, "photo crop reaches bottom edge and clamps");
   PEOPLE = []; syncNameWords(); draftPerson = null;
   ok(Object.keys(WORDS_H).length === 258 && Object.keys(WORDS_K).length === 250,
      "removing people restores original word counts (non-destructive)");

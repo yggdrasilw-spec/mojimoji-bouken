@@ -104,6 +104,18 @@
   .editorFields input[type="checkbox"] { width:28px; height:28px; accent-color:#8ac926; }
   .photoRow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .photoBtn { display:inline-flex; align-items:center; background:#1982c4; color:#fff; border-radius:999px; font-size:18px; font-weight:900; padding:7px 16px; cursor:pointer; box-shadow:0 4px 0 #125e8f; }
+  /* 写真の切り取り位置調整（顔が端にある写真でも入れられるよう、ドラッグ＋拡大） */
+  #photoCrop { display:none; margin-top:8px; background:#fff; border:3px solid #b8c4d8; border-radius:18px; padding:10px 14px; }
+  #photoCrop.on { display:block; }
+  .photoCropTitle { font-size:19px; font-weight:900; color:#26355d; }
+  .photoCropHint { font-size:16px; font-weight:800; color:#47608f; margin:2px 0 8px; }
+  .photoCropBody { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  #photoCropView { position:relative; width:260px; height:260px; flex:none; overflow:hidden; border-radius:16px; background:#e8f7ff; box-shadow:inset 0 0 0 3px #1982c4; cursor:grab; touch-action:none; }
+  #photoCropView:active { cursor:grabbing; }
+  #photoCropImg { position:absolute; max-width:none; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .photoCropControls { display:flex; flex-direction:column; gap:10px; font-size:18px; font-weight:900; color:#26355d; }
+  .photoCropControls input[type="range"] { width:220px; height:36px; accent-color:#1982c4; }
+  .photoCropBtns { display:flex; gap:10px; flex-wrap:wrap; }
   .smallBtn { border:none; border-radius:999px; background:#e3e8f0; color:#47608f; font-family:inherit; font-size:19px; font-weight:900; padding:9px 18px; cursor:pointer; }
   .smallBtn.danger { background:#ffe3e5; color:#b04a50; }
   #nameMsg { min-height:18px; font-size:17px; font-weight:900; color:#b04a50; }
@@ -428,6 +440,21 @@
               <button id="deletePhotoBtn" class="smallBtn" style="display:none">写真を消して似顔絵に戻す</button>
             </div>
             <div id="nameMsg" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="photoCrop" aria-label="写真の切り取り位置の調整">
+          <div class="photoCropTitle">写真の きりとる ばしょ</div>
+          <div class="photoCropHint">写真を ドラッグして 顔が まん中に くるように 動かしてください。大きくも できます。</div>
+          <div class="photoCropBody">
+            <div id="photoCropView"><img id="photoCropImg" alt=""></div>
+            <div class="photoCropControls">
+              <label>おおきさ <input id="photoCropZoom" type="range" min="100" max="300" step="5" value="100"></label>
+              <div class="photoCropBtns">
+                <button id="photoCropApplyBtn" class="smallBtn" style="background:#8ac926;color:#fff">この位置で使う</button>
+                <button id="photoCropCenterBtn" class="smallBtn">まん中に戻す</button>
+                <button id="photoCropCancelBtn" class="smallBtn">やめる</button>
+              </div>
+            </div>
           </div>
         </div>
         <div id="avatarParts"></div>
@@ -906,7 +933,7 @@ function sanitizeAvatar(a, role) {
 function normalizePersonName(raw) {
   const hira = String(raw || "").trim().replace(/[\s　]/g, "")
     .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
-  if (!/^[ぁ-ゖー]{2,8}$/.test(hira)) return "";
+  if (!/^[ぁ-ゖー]{1,8}$/.test(hira)) return "";
   if (/^[ぁぃぅぇぉっゃゅょゎー]/.test(hira)) return "";
   return hira;
 }
@@ -1080,6 +1107,8 @@ function renderAvatarParts() {
 }
 function renderNames(keepMsg) {
   if (!draftPerson) draftPerson = PEOPLE.length ? JSON.parse(JSON.stringify(PEOPLE[0])) : newDraft();
+  /* 切り取り調整中に対象の人が変わったら、別の人へ写真が付かないよう破棄する */
+  if (typeof photoCrop !== "undefined" && photoCrop && photoCrop.draft !== draftPerson) closePhotoCrop();
   document.getElementById("editorTitle").textContent =
     draftPerson.id ? roleLabel(draftPerson.role) + "の 編集" : "あたらしい 人";
   const roleInput = document.getElementById("personRole");
@@ -1120,7 +1149,7 @@ document.getElementById("personName").addEventListener("input", e => { draftPers
 document.getElementById("personEnabled").addEventListener("change", e => { draftPerson.enabled = e.target.checked; });
 document.getElementById("savePersonBtn").addEventListener("click", () => {
   const name = normalizePersonName(draftPerson.name);
-  if (!name) { setNameMsg("名前は ひらがな2〜8文字で入れてください（カタカナも自動で直します）。"); return; }
+  if (!name) { setNameMsg("名前は ひらがな1〜8文字で入れてください（カタカナも自動で直します）。"); return; }
   if (!draftPerson.id && PEOPLE.length >= MAX_PEOPLE) { setNameMsg("登録できるのは" + MAX_PEOPLE + "人までです。"); return; }
   const before = JSON.stringify(PEOPLE);
   const person = sanitizePerson(Object.assign({}, draftPerson, {
@@ -1161,21 +1190,79 @@ document.getElementById("deleteAllNamesBtn").addEventListener("click", () => {
   renderNames(true);
 });
 document.getElementById("deletePhotoBtn").addEventListener("click", () => {
+  closePhotoCrop();
   draftPerson.photo = null;
   setNameMsg("写真を外しました。「ほぞんする」で確定します。");
   renderNames(true);
 });
+/* 写真の切り取り位置調整。
+   顔が端にある写真でも入れられるよう、正方形の枠の中でドラッグ＋拡大してから確定する。
+   確定時に canvas で切り取り・縮小・再エンコードするため、元写真のメタデータは保存されない。
+   調整中の写真（bitmap / objectURL）は保存せず、確定・取消・対象変更で必ず破棄する。 */
+const PHOTO_CROP_VIEW = 260;
+let photoCrop = null; /* {bitmap, objectUrl, draft, sw, sh, baseScale, scale, x, y} */
+const clampNum = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+function clampPhotoCrop(c) {
+  c.x = clampNum(c.x, PHOTO_CROP_VIEW - c.sw * c.scale, 0);
+  c.y = clampNum(c.y, PHOTO_CROP_VIEW - c.sh * c.scale, 0);
+  return c;
+}
+function photoCropRect(c) {
+  clampPhotoCrop(c);
+  const side = PHOTO_CROP_VIEW / c.scale;
+  return { sx: clampNum(-c.x / c.scale, 0, c.sw - side),
+           sy: clampNum(-c.y / c.scale, 0, c.sh - side), side };
+}
+function centerPhotoCrop(c) {
+  c.scale = c.baseScale;
+  c.x = (PHOTO_CROP_VIEW - c.sw * c.scale) / 2;
+  c.y = (PHOTO_CROP_VIEW - c.sh * c.scale) / 2;
+  return clampPhotoCrop(c);
+}
+function setPhotoCropZoom(c, zoomPct) {
+  const next = c.baseScale * clampNum(zoomPct, 100, 300) / 100;
+  /* 枠の中心に写っている点を中心に拡大・縮小する */
+  const cx = (PHOTO_CROP_VIEW / 2 - c.x) / c.scale;
+  const cy = (PHOTO_CROP_VIEW / 2 - c.y) / c.scale;
+  c.scale = next;
+  c.x = PHOTO_CROP_VIEW / 2 - cx * next;
+  c.y = PHOTO_CROP_VIEW / 2 - cy * next;
+  return clampPhotoCrop(c);
+}
+function renderPhotoCrop() {
+  const box = document.getElementById("photoCrop");
+  if (!photoCrop) { box.classList.remove("on"); return; }
+  clampPhotoCrop(photoCrop);
+  const img = document.getElementById("photoCropImg");
+  img.src = photoCrop.objectUrl;
+  img.style.width = (photoCrop.sw * photoCrop.scale) + "px";
+  img.style.height = (photoCrop.sh * photoCrop.scale) + "px";
+  img.style.left = photoCrop.x + "px";
+  img.style.top = photoCrop.y + "px";
+  document.getElementById("photoCropZoom").value =
+    Math.round(photoCrop.scale / photoCrop.baseScale * 100);
+  box.classList.add("on");
+}
+function closePhotoCrop() {
+  if (!photoCrop) return;
+  if (photoCrop.bitmap && photoCrop.bitmap.close) photoCrop.bitmap.close();
+  if (photoCrop.objectUrl) URL.revokeObjectURL(photoCrop.objectUrl);
+  photoCrop = null;
+  document.getElementById("photoCrop").classList.remove("on");
+  document.getElementById("photoCropImg").src = "";
+}
 async function processPersonPhoto(file) {
   if (!file) return;
   if (!/^image\//.test(file.type || "")) { setNameMsg("画像ファイルを選んでください。"); return; }
   if (file.size > 25 * 1024 * 1024) { setNameMsg("写真が大きすぎます。別の写真を選んでください。"); return; }
+  closePhotoCrop();
   let bitmap = null, objectUrl = "";
   try {
+    objectUrl = URL.createObjectURL(file);
     if (window.createImageBitmap) {
       try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
       catch (e) { bitmap = await createImageBitmap(file); }
     } else {
-      objectUrl = URL.createObjectURL(file);
       bitmap = await new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
@@ -1184,20 +1271,19 @@ async function processPersonPhoto(file) {
       });
     }
     const sw = bitmap.width, sh = bitmap.height;
-    const side = Math.min(sw, sh);
-    const canvas = document.createElement("canvas");
-    canvas.width = 384; canvas.height = 384;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 384, 384);
-    ctx.drawImage(bitmap, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, 384, 384);
-    draftPerson.photo = canvas.toDataURL("image/jpeg", 0.82);
-    setNameMsg("写真を小さくして取り込みました。「ほぞんする」でこの端末だけに保存します。", true);
-    renderNames(true);
+    if (!sw || !sh) throw new Error("empty image");
+    photoCrop = { bitmap, objectUrl, draft: draftPerson, sw, sh,
+      baseScale: Math.max(PHOTO_CROP_VIEW / sw, PHOTO_CROP_VIEW / sh),
+      scale: 0, x: 0, y: 0 };
+    bitmap = null; objectUrl = ""; /* 所有権は photoCrop へ移した */
+    centerPhotoCrop(photoCrop);
+    renderPhotoCrop();
+    setNameMsg("写真をドラッグして、顔が入る位置に合わせてください。", true);
+    document.getElementById("photoCrop").scrollIntoView({ block: "nearest" });
   } catch (e) {
-    setNameMsg("写真を取り込めませんでした。別の写真で試してください。");
-  } finally {
     if (bitmap && bitmap.close) bitmap.close();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
+    setNameMsg("写真を取り込めませんでした。別の写真で試してください。");
   }
 }
 document.getElementById("personPhoto").addEventListener("change", e => {
@@ -1205,6 +1291,57 @@ document.getElementById("personPhoto").addEventListener("change", e => {
   processPersonPhoto(file);
   e.target.value = "";
 });
+document.getElementById("photoCropZoom").addEventListener("input", e => {
+  if (!photoCrop) return;
+  setPhotoCropZoom(photoCrop, Number(e.target.value));
+  renderPhotoCrop();
+});
+document.getElementById("photoCropCenterBtn").addEventListener("click", () => {
+  if (!photoCrop) return;
+  centerPhotoCrop(photoCrop);
+  renderPhotoCrop();
+});
+document.getElementById("photoCropCancelBtn").addEventListener("click", () => {
+  closePhotoCrop();
+  setNameMsg("写真の取り込みをやめました。");
+});
+document.getElementById("photoCropApplyBtn").addEventListener("click", () => {
+  if (!photoCrop) return;
+  if (photoCrop.draft !== draftPerson) {
+    closePhotoCrop();
+    setNameMsg("編集する人が変わったので、写真の取り込みをやめました。もう一度選んでください。");
+    return;
+  }
+  const r = photoCropRect(photoCrop);
+  const canvas = document.createElement("canvas");
+  canvas.width = 384; canvas.height = 384;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 384, 384);
+  ctx.drawImage(photoCrop.bitmap, r.sx, r.sy, r.side, r.side, 0, 0, 384, 384);
+  draftPerson.photo = canvas.toDataURL("image/jpeg", 0.82);
+  closePhotoCrop();
+  setNameMsg("写真を小さくして取り込みました。「ほぞんする」でこの端末だけに保存します。", true);
+  renderNames(true);
+});
+(function bindPhotoCropDrag() {
+  const view = document.getElementById("photoCropView");
+  let drag = null;
+  view.addEventListener("pointerdown", e => {
+    if (!photoCrop) return;
+    drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: photoCrop.x, y: photoCrop.y };
+    view.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  view.addEventListener("pointermove", e => {
+    if (!photoCrop || !drag || drag.id !== e.pointerId) return;
+    photoCrop.x = drag.x + (e.clientX - drag.px);
+    photoCrop.y = drag.y + (e.clientY - drag.py);
+    renderPhotoCrop();
+  });
+  const end = e => { if (drag && drag.id === e.pointerId) drag = null; };
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+})();
 
 /* ===== データセット切替（ひらがな/カタカナ） ===== */
 const DS = {
@@ -1441,7 +1578,8 @@ function show(id) {
 }
 function openLevel(L, mode) {
   curLevel = L;
-  markIntro(L.focus);
+  /* なまえは専用レベル。通常レベルの「れんしゅうちゅう／おぼえた」には数えない */
+  if (L.n !== NAME_LEVEL_N) markIntro(L.focus);
   if (mode === "game") startWordSession();
   else if (mode === "check") startCheck();
   else renderIntro();
@@ -1676,6 +1814,8 @@ function expandWordPool(L) {
 function blankStageOf(L) {
   const saved = (progress.blankStage || {})[L.n];
   if (saved === 0 || saved === 1 || saved === 2) return saved;
+  /* 名前は通常レベルのクリア済みで段階を飛ばさない（旧進捗に13が残っていても固定から） */
+  if (L.n === NAME_LEVEL_N) return 0;
   return (progress.cleared || []).includes(L.n) ? 2 : 0;
 }
 function advanceBlankStage(L, source) {
@@ -2047,7 +2187,7 @@ function startCheck() {
   show("check");
   document.getElementById("checkTitle").textContent = curLevel.n === NAME_LEVEL_N
     ? "なまえ チェック" : "レベル" + curLevel.n + "：" + curLevel.name + " チェック";
-  markIntro(curLevel.focus);
+  if (curLevel.n !== NAME_LEVEL_N) markIntro(curLevel.focus);
   cSession = { qs: genCheck(curLevel), qi: 0, score: 0, results: [], lock: false };
   renderCheckQ();
 }
@@ -2140,12 +2280,16 @@ document.getElementById("qReplay").addEventListener("click", () => {
 function finishCheck() {
   const passed = cSession.score >= Math.ceil(cSession.qs.length * 0.75);
   if (passed) {
-    curLevel.focus.forEach(k => {
-      if (ALL_ITEMS.includes(k)) progress.mastered[k] = 1;
-      progress.intro[k] = 1;
-    });
-    if (!progress.cleared.includes(curLevel.n)) progress.cleared.push(curLevel.n);
-    saveProgress();
+    /* 名前チェック合格では、通常レベルの「おぼえた」扱いにしない。
+       クリア済みにも入れない（名前の段階上げは onEasyClear 側で進む）。 */
+    if (curLevel.n !== NAME_LEVEL_N) {
+      curLevel.focus.forEach(k => {
+        if (ALL_ITEMS.includes(k)) progress.mastered[k] = 1;
+        progress.intro[k] = 1;
+      });
+      if (!progress.cleared.includes(curLevel.n)) progress.cleared.push(curLevel.n);
+      saveProgress();
+    }
     seClear(); confettiBurst();
   } else { seBad(); }
   const harder = passed ? nextDifficulty() : null;
