@@ -118,18 +118,78 @@ def content_bbox(cell: Image.Image, thresh: int = 12, near_px: int = 18, min_fra
     return bbox
 
 
-def crop_sheet(sheet_path, names, outdir, rows=4, cols=4, size=360, pad=0.07):
+def auto_boundaries(src, count, axis):
+    """絵の帯の間の白い溝の中央を境界にする。
+
+    生成シートは見た目が4x4でも絵の並びが等分グリッドからずれていることがあり
+    （2026-12-19 sheet_add_a: 1行目の下端が400px境界を越え、きりん・さる・
+    いちごの下が切れた）、固定グリッドで切ると絵自体を欠く。溝で切れば欠けない。
+    """
+    arr = np.asarray(src).astype(int)
+    mask = (255 - arr).max(axis=2) > 25
+    proj = mask.any(axis=axis)
+    gaps = []
+    s = None
+    for i, v in enumerate(proj):
+        if not v and s is None:
+            s = i
+        if v and s is not None:
+            if i - s >= 8 and s > 0:
+                gaps.append((s, i))
+            s = None
+    total = src.height if axis == 1 else src.width
+    bounds = [0]
+    for k in range(1, count):
+        target = total * k / count
+        g = min(gaps, key=lambda g: abs((g[0] + g[1]) // 2 - target))
+        bounds.append((g[0] + g[1]) // 2)
+    bounds.append(total)
+    return bounds
+
+
+def simple_bbox(cell):
+    """最大成分＋（面積2%以上 or 近接）の成分の外接矩形。溝で切ったセル用。"""
+    arr = np.asarray(cell).astype(int)
+    mask = (255 - arr).max(axis=2) > 25
+    if not mask.any():
+        return None
+    lab, n = ndimage.label(mask, structure=np.ones((3, 3), int))
+    objs = ndimage.find_objects(lab)
+    areas = ndimage.sum_labels(mask, lab, index=np.arange(1, n + 1))
+    main = int(np.argmax(areas))
+    my, mx = objs[main]
+    keep = [main]
+    for j in range(n):
+        if j == main:
+            continue
+        y, x = objs[j]
+        dx = max(0, max(mx.start - x.stop, x.start - mx.stop))
+        dy = max(0, max(my.start - y.stop, y.start - my.stop))
+        if areas[j] >= 0.02 * areas[main] or (dx <= 18 and dy <= 18):
+            keep.append(j)
+    return (min(objs[j][1].start for j in keep), min(objs[j][0].start for j in keep),
+            max(objs[j][1].stop for j in keep), max(objs[j][0].stop for j in keep))
+
+
+def crop_sheet(sheet_path, names, outdir, rows=4, cols=4, size=360, pad=0.07, auto=False):
     src = Image.open(sheet_path).convert("RGB")
     W, H = src.size
     cw, ch = W / cols, H / rows
     if len(names) != rows * cols:
         raise SystemExit(f"名前の数が {rows * cols} ではありません: {len(names)}")
+    rb = auto_boundaries(src, rows, 1) if auto else None
+    cb = auto_boundaries(src, cols, 0) if auto else None
+    if auto:
+        print(f"auto bounds rows={rb} cols={cb}")
     os.makedirs(outdir, exist_ok=True)
     warnings = []
     for i, name in enumerate(names):
         r, c = divmod(i, cols)
-        cell = src.crop((int(c * cw), int(r * ch), int((c + 1) * cw), int((r + 1) * ch)))
-        bbox = content_bbox(cell, pad=pad)
+        if auto:
+            cell = src.crop((cb[c], rb[r], cb[c + 1], rb[r + 1]))
+        else:
+            cell = src.crop((int(c * cw), int(r * ch), int((c + 1) * cw), int((r + 1) * ch)))
+        bbox = simple_bbox(cell) if auto else content_bbox(cell, pad=pad)
         if bbox is None:
             warnings.append(f"{name}: 内容が検出できません（真っ白）")
             continue
@@ -137,7 +197,8 @@ def crop_sheet(sheet_path, names, outdir, rows=4, cols=4, size=360, pad=0.07):
         if x0 <= 2 or y0 <= 2 or x1 >= cell.width - 2 or y1 >= cell.height - 2:
             warnings.append(f"{name}: 内容がセル端に接しています（欠けの疑い） bbox={bbox}")
         obj = cell.crop((x0, y0, x1, y1))
-        side = max(obj.width, obj.height)
+        # auto時は余白をキャンバス側で確保する（セル端で余白が潰れて絵が端に張り付くのを防ぐ）
+        side = int(max(obj.width, obj.height) * 1.13) if auto else max(obj.width, obj.height)
         canvas = Image.new("RGB", (side, side), (255, 255, 255))
         canvas.paste(obj, ((side - obj.width) // 2, (side - obj.height) // 2))
         canvas = canvas.resize((size, size), Image.LANCZOS)
@@ -158,5 +219,7 @@ if __name__ == "__main__":
     ap.add_argument("--cols", type=int, default=4)
     ap.add_argument("--size", type=int, default=360)
     ap.add_argument("--pad", type=float, default=0.07)
+    ap.add_argument("--auto", action="store_true",
+                    help="等分グリッドでなく、絵の帯の間の白い溝を境界にして切る（推奨）")
     a = ap.parse_args()
-    crop_sheet(a.sheet, a.names.split(","), a.outdir, a.rows, a.cols, a.size, a.pad)
+    crop_sheet(a.sheet, a.names.split(","), a.outdir, a.rows, a.cols, a.size, a.pad, a.auto)
