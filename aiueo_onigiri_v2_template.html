@@ -498,6 +498,15 @@ const WORDS_H = {
   terebi:"てれび", aisu:"あいす", kamera:"かめら", tomato:"とまと", tento:"てんと",
   gumi:"ぐみ", kaze:"かぜ", hanaji:"はなぢ", mikazuki:"みかづき", chijimu:"ちぢむ", tsuzuku:"つづく", biizu:"びーず", puuru:"ぷーる",
   doa:"どあ", beddo:"べっど", piano:"ぴあの", zerii:"ぜりー",
+  kaeru:"かえる", kitsune:"きつね", ookami:"おおかみ", azarashi:"あざらし", inoshishi:"いのしし", koi:"こい",
+  sai:"さい", hato:"はと", niwatori:"にわとり", fukurou:"ふくろう", tsuru:"つる", tentoumushi:"てんとうむし",
+  kujaku:"くじゃく", kemushi:"けむし", ari:"あり", kamakiri:"かまきり",
+  kaki:"かき", kuri:"くり", satsumaimo:"さつまいも", toumorokoshi:"とうもろこし", piiman:"ぴーまん", tamanegi:"たまねぎ",
+  daikon:"だいこん", renkon:"れんこん", edamame:"えだまめ", sakuranbo:"さくらんぼ", senbei:"せんべい", mochi:"もち",
+  dango:"だんご", wataame:"わたあめ", kakigoori:"かきごおり", asagao:"あさがお",
+  kaban:"かばん", saifu:"さいふ", kagami:"かがみ", kushi:"くし", haburashi:"はぶらし", sekken:"せっけん",
+  taoru:"たおる", makura:"まくら", futon:"ふとん", soujiki:"そうじき", rajio:"らじお", baiku:"ばいく",
+  shoubousha:"しょうぼうしゃ", patokaa:"ぱとかー", kanransha:"かんらんしゃ", suberidai:"すべりだい",
 };
 
 /* ===== 五十音表データ ===== */
@@ -626,6 +635,15 @@ const WORDS_K = {
   megane:"メガネ", yukidaruma:"ユキダルマ", boushi:"ボウシ", bentou:"ベントウ", ringo:"リンゴ",
   gumi:"グミ", kaze:"カゼ", hanaji:"ハナヂ", mikazuki:"ミカヅキ", chijimu:"チヂム", tsuzuku:"ツヅク", biizu:"ビーズ", puuru:"プール",
   doa:"ドア", beddo:"ベッド", piano:"ピアノ", geemu:"ゲーム", zasshi:"ザッシ",
+  kaeru:"カエル", kitsune:"キツネ", ookami:"オオカミ", azarashi:"アザラシ", inoshishi:"イノシシ", koi:"コイ",
+  sai:"サイ", hato:"ハト", niwatori:"ニワトリ", fukurou:"フクロウ", tsuru:"ツル", tentoumushi:"テントウムシ",
+  kujaku:"クジャク", kemushi:"ケムシ", ari:"アリ", kamakiri:"カマキリ",
+  kaki:"カキ", kuri:"クリ", satsumaimo:"サツマイモ", toumorokoshi:"トウモロコシ", piiman:"ピーマン", tamanegi:"タマネギ",
+  daikon:"ダイコン", renkon:"レンコン", edamame:"エダマメ", sakuranbo:"サクランボ", senbei:"センベイ", mochi:"モチ",
+  dango:"ダンゴ", wataame:"ワタアメ", kakigoori:"カキゴオリ", asagao:"アサガオ",
+  kaban:"カバン", saifu:"サイフ", kagami:"カガミ", kushi:"クシ", haburashi:"ハブラシ", sekken:"セッケン",
+  taoru:"タオル", makura:"マクラ", futon:"フトン", soujiki:"ソウジキ", rajio:"ラジオ", baiku:"バイク",
+  shoubousha:"ショウボウシャ", patokaa:"パトカー", kanransha:"カンランシャ", suberidai:"スベリダイ",
 };
 const LEVELS_K = [
   { n:1,  name:"ア行", focus:["ア","イ","ウ","エ","オ"], words:["aisu","ika","usagi","ebi","orenji","ahiru","iruka","ichigo","uma","enpitsu","origami","inu","ushi"] },
@@ -665,11 +683,36 @@ for (const [modeName, levels] of [["hira", LEVELS_H], ["kata", LEVELS_K]]) {
     ids.forEach(id => { if (!L.words.includes(id)) L.words.push(id); });
   }
 }
+
+/* 追加語彙 第2弾（2026-12-19、非破壊追加。動詞なし、絵を見て答えられる名詞48語） */
+const EXTRA2_WORD_LEVELS = {
+  1:["ookami","azarashi","inoshishi","ari","edamame","asagao"],
+  2:["kaeru","kitsune","koi","kujaku","kemushi","kamakiri","kaki","kuri","kakigoori","kaban","kagami","kushi"],
+  3:["sai","satsumaimo","sakuranbo","senbei","saifu","sekken","soujiki","suberidai"],
+  4:["tsuru","tentoumushi","tamanegi","taoru","toumorokoshi"],
+  5:["niwatori"],
+  6:["hato","fukurou","haburashi","futon"],
+  7:["mochi","makura"],
+  8:["renkon","rajio"],
+  9:["wataame"],
+  10:["dango","piiman","baiku","patokaa","daikon"],
+  11:["shoubousha","kanransha"]
+};
+for (const levels of [LEVELS_H, LEVELS_K]) {
+  for (const [n, ids] of Object.entries(EXTRA2_WORD_LEVELS)) {
+    const L = levels.find(x => x.n === Number(n));
+    ids.forEach(id => { if (!L.words.includes(id)) L.words.push(id); });
+  }
+}
 const WORD_TIER = {
   taiko:2, tonbo:2, hasami:2, tamago:2, ocha:2, gohan:2, kusa:2, aisu:2, kamera:2, tomato:2, tento:2,
   panda:2, hitsuji:2, gorira:2, terebi:2, ame:2, kasa:2, tegami:2, tori:2, megane:2, bentou:2,
   kureyon:3, nooto:3, buranko:3, kabutomushi:3, yukidaruma:3, onigiri:3, boushi:3, hanaji:2, mikazuki:2,
-  biizu:2, puuru:2, piano:2, zerii:2, geemu:2, zasshi:2, beddo:2, chijimu:3, tsuzuku:3
+  biizu:2, puuru:2, piano:2, zerii:2, geemu:2, zasshi:2, beddo:2, chijimu:3, tsuzuku:3,
+  ookami:2, azarashi:2, inoshishi:2, niwatori:2, fukurou:2, tentoumushi:3, kujaku:2, kamakiri:2,
+  satsumaimo:3, toumorokoshi:3, piiman:2, tamanegi:2, daikon:2, renkon:2, edamame:2, sakuranbo:3,
+  senbei:2, wataame:2, kakigoori:3, asagao:2, haburashi:2, sekken:2, soujiki:2,
+  shoubousha:3, patokaa:2, kanransha:3, suberidai:3
 };
 const tierOf = id => WORD_TIER[id] || 1;
 

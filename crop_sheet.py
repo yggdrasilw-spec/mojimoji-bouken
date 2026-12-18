@@ -139,10 +139,20 @@ def auto_boundaries(src, count, axis):
             s = None
     total = src.height if axis == 1 else src.width
     bounds = [0]
+    used = set()
     for k in range(1, count):
         target = total * k / count
-        g = min(gaps, key=lambda g: abs((g[0] + g[1]) // 2 - target))
-        bounds.append((g[0] + g[1]) // 2)
+        # 目標位置の近くにある未使用の溝だけを使う。絵同士の射影が重なって
+        # 白い溝が無い場合は等分位置にフォールバックする（同じ溝を複数回
+        # 選んで幅0のセルを作らない）。
+        cands = [g for g in gaps if g not in used
+                 and abs((g[0] + g[1]) // 2 - target) <= 0.35 * total / count]
+        if cands:
+            g = min(cands, key=lambda g: abs((g[0] + g[1]) // 2 - target))
+            used.add(g)
+            bounds.append((g[0] + g[1]) // 2)
+        else:
+            bounds.append(int(round(target)))
     bounds.append(total)
     return bounds
 
