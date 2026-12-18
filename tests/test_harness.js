@@ -177,6 +177,122 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   }
   MODE = "hira"; bindDS(); progress = PROG.hira;
 
+  /* ===== 空欄位置の可変（段階2：場所も数も変わる） ===== */
+  for (const [modeName, W, Ls] of [["hira", WORDS_H, LEVELS_H], ["kata", WORDS_K, LEVELS_K]]) {
+    MODE = modeName; bindDS(); progress = PROG[modeName];
+    progress.blankStage = Object.fromEntries(Ls.map(L => [L.n, 2]));
+    // 候補位置に上限がない（対象文字4か所以上の語でも後ろが候補になる）
+    ok(blankPositions("あいうえお", { n: 1, blankChars: [..."あいうえお"] }).length === 5,
+      modeName + " blank candidates uncapped");
+    for (const poolMode of ['gradual', 'all']) {
+      wordPoolSelect.value = poolMode; progress.wordOpen = {};
+      for (const L of Ls) {
+        const queue = openWords(L);
+        const targets = blankTargetChars(L).filter(c =>
+          queue.some(id => blankPositions(W[id], L).some(p => W[id][p] === c)));
+        for (let t = 0; t < 60; t++) {
+          const plan = planSessionBlanks(queue, L);
+          ok(plan.length === queue.length, modeName + " plan length L" + L.n);
+          const blanked = new Set();
+          plan.forEach((bl, i) => {
+            const cand = blankPositions(W[queue[i]], L);
+            ok(bl.length >= 1 && bl.length <= 3, modeName + " plan size 1-3 L" + L.n + " " + W[queue[i]] + " " + bl);
+            ok(bl.every(p => cand.includes(p)), modeName + " plan subset of candidates L" + L.n + " " + W[queue[i]]);
+            ok(new Set(bl).size === bl.length, modeName + " plan unique L" + L.n);
+            bl.forEach(p => blanked.add(W[queue[i]][p]));
+          });
+          // セッション内の実際の空欄で対象文字を全部覆う（gradual初期語彙でも）
+          ok(targets.every(c => blanked.has(c)),
+            modeName + " " + poolMode + " session blanks cover targets L" + L.n + ": " + targets.filter(c => !blanked.has(c)).join(""));
+        }
+      }
+    }
+    wordPoolSelect.value = 'all';
+    // 同じ語でも隠し方が変わる／前回と同型を避ける
+    const Lvar = Ls.find(L => L.words.some(id => blankPositions(W[id], L).length >= 2));
+    const idVar = Lvar.words.find(id => blankPositions(W[id], Lvar).length >= 2);
+    const seenPlans = new Set();
+    let prevKey = null, repeats = 0;
+    for (let t = 0; t < 80; t++) {
+      const plan = planSessionBlanks(Lvar.words.slice(), Lvar);
+      const key = plan[Lvar.words.indexOf(idVar)].join(",");
+      seenPlans.add(key);
+      if (key === prevKey) repeats++;
+      prevKey = key;
+    }
+    ok(seenPlans.size >= 3, modeName + " blank pattern varies for " + W[idVar] + ": " + [...seenPlans].join("|"));
+    ok(repeats === 0, modeName + " blank pattern never repeats consecutively for " + W[idVar] + ": " + repeats);
+    ok(Array.isArray(progress.blankLast[Lvar.n + ":" + idVar]), modeName + " blankLast saved");
+  }
+  // 旧進捗（blankLastなし）でも壊れない
+  MODE = "hira"; bindDS();
+  progress = { intro: {}, mastered: {}, cleared: [1], unlockAll: false };
+  const oldPlan = planSessionBlanks(LEVELS[0].words.slice(), LEVELS[0]);
+  ok(oldPlan.every(bl => bl.length >= 1), "old progress without blankLast works");
+  ok(progress.cleared.length === 1 && progress.intro && typeof progress.blankLast === 'object', "old progress fields preserved");
+  ok(blankStageOf(LEVELS[0]) === 2, "already-cleared level starts at stage2");
+  ok(blankStageOf(LEVELS[1]) === 0, "uncleared level starts at stage0 (fixed)");
+
+  /* ===== 空欄の段階設計（最初は固定→場所が変わる→数も変わる） ===== */
+  progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  // 段階0：毎回同じ隠し方（候補すべて）
+  const Lfix = LEVELS[1];
+  const fix1 = planSessionBlanks(Lfix.words.slice(), Lfix);
+  const fix2 = planSessionBlanks(Lfix.words.slice(), Lfix);
+  ok(JSON.stringify(fix1) === JSON.stringify(fix2), "stage0 blanks are fixed across sessions");
+  ok(fix1.every((bl, i) => JSON.stringify(bl) === JSON.stringify(blankPositions(WORDS[Lfix.words[i]], Lfix).slice(0, 3))),
+    "stage0 hides all candidate positions");
+  // 段階1：原則1か所、場所が変わる、網羅は維持
+  progress.blankStage[Lfix.n] = 1;
+  const stage1Plans = [];
+  for (let t = 0; t < 60; t++) stage1Plans.push(planSessionBlanks(Lfix.words.slice(), Lfix));
+  ok(stage1Plans.every(plan => plan.every(bl => bl.length === 1)), "stage1 hides exactly one position");
+  ok(stage1Plans.every(plan => {
+    const blanked = new Set(plan.flatMap((bl, i) => bl.map(p => WORDS[Lfix.words[i]][p])));
+    return Lfix.focus.every(c => blanked.has(c));
+  }), "stage1 session blanks cover focus chars");
+  const idStage1 = Lfix.words.find(id => blankPositions(WORDS[id], Lfix).length >= 2);
+  const stage1Keys = stage1Plans.map(plan => plan[Lfix.words.indexOf(idStage1)].join(","));
+  ok(new Set(stage1Keys).size >= 2, "stage1 blank position varies for " + WORDS[idStage1] + ": " + [...new Set(stage1Keys)].join("|"));
+  // 段階1でも「すこしずつ」初期語彙で五十音の対象文字を全部覆う
+  wordPoolSelect.value = 'gradual'; progress.wordOpen = {}; progress.blankStage[1] = 1;
+  const gradualQueue = openWords(LEVELS[0]);
+  for (let t = 0; t < 60; t++) {
+    const plan = planSessionBlanks(gradualQueue, LEVELS[0]);
+    const blanked = new Set(plan.flatMap((bl, i) => bl.map(p => WORDS[gradualQueue[i]][p])));
+    ok(LEVELS[0].focus.every(c => blanked.has(c)), "stage1 gradual initial covers a-row: " + [...blanked].join(""));
+    ok(plan.every(bl => bl.length >= 1 && bl.length <= 2), "stage1 gradual plan size");
+  }
+  wordPoolSelect.value = 'all';
+  // 段階の開き方（全語彙モード）：チェックでは1まで、ことば余裕クリアで2
+  progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  wordPoolSelect.value = 'all';
+  ok(onEasyClear(LEVELS[0], 'check').stageUp === 1 && blankStageOf(LEVELS[0]) === 1, "all mode: check perfect opens stage1");
+  ok(onEasyClear(LEVELS[0], 'check').stageUp === 0 && blankStageOf(LEVELS[0]) === 1, "all mode: check perfect does not open stage2");
+  ok(onEasyClear(LEVELS[0], 'word').stageUp === 2 && blankStageOf(LEVELS[0]) === 2, "all mode: word no-miss at stage1 opens stage2");
+  // 「すこしずつ」：語彙+2と段階上げが交互（同時に難しくならない）
+  progress = { intro: {}, mastered: {}, cleared: [], unlockAll: false, wordOpen: {}, blankLast: {}, blankStage: {}, rewardTurn: {} };
+  wordPoolSelect.value = 'gradual';
+  const seq = [
+    onEasyClear(LEVELS[0], 'word'), onEasyClear(LEVELS[0], 'word'),
+    onEasyClear(LEVELS[0], 'word'), onEasyClear(LEVELS[0], 'check'),
+    onEasyClear(LEVELS[0], 'word'), onEasyClear(LEVELS[0], 'word')
+  ];
+  ok(seq[0].gained === 2 && seq[0].stageUp === 0, "gradual 1st easy clear: vocab +2, blanks still fixed");
+  ok(seq[1].gained === 0 && seq[1].stageUp === 1, "gradual 2nd easy clear: stage1 opens, vocab unchanged");
+  ok(seq[2].gained === 2 && seq[2].stageUp === 0, "gradual 3rd easy clear: vocab +2");
+  ok(seq[3].gained === 2 && seq[3].stageUp === 0, "gradual check perfect: vocab +2, stage2 deferred");
+  ok(seq[4].gained === 0 && seq[4].stageUp === 2, "gradual word no-miss: stage2 opens, vocab unchanged");
+  ok(seq[5].gained === 2 && seq[5].stageUp === 0, "gradual after stage2: vocab +2");
+  wordPoolSelect.value = 'all';
+  progress = PROG.hira;
+  // セッション開始で計画が組み込まれる
+  curLevel = LEVELS[1]; wordPoolSelect.value = 'all';
+  startWordSession();
+  ok(gSession.blanks.length === gSession.queue.length, "session blanks planned for whole queue");
+  ok(gSlots.filter(s => s.blank).map((s, i) => gSlots.indexOf(s)).join(",") === gSession.blanks[0].join(","),
+    "first word slots match planned blanks");
+
   console.log(`\n=== RESULT: pass=${pass} fail=${fail} ===`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error("ERROR", e); process.exit(2); });

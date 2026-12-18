@@ -735,7 +735,7 @@ bindDS();
 
 /* ===== 状態・進捗 ===== */
 const settings = { tts:true, se:true, hint:true };
-const freshProgress = () => ({ intro:{}, mastered:{}, cleared:[], unlockAll:false, wordOpen:{} });
+const freshProgress = () => ({ intro:{}, mastered:{}, cleared:[], unlockAll:false, wordOpen:{}, blankLast:{}, blankStage:{}, rewardTurn:{} });
 let PROG = { hira: freshProgress(), kata: freshProgress() };
 try {
   const p = JSON.parse(localStorage.getItem("aiueo_onigiri_v2") || "null");
@@ -1072,6 +1072,10 @@ function renderIntro() {
 document.getElementById("introNext").addEventListener("click", () => { seTap(); startWordSession(); });
 
 /* ===== ことばづくり ===== */
+/* 空欄にできる候補位置（対象レベルの文字の出現箇所すべて）。
+   実際に隠すのはこの中から planSessionBlanks が選んだ部分集合（最大3か所）で、
+   同じ語彙でも回ごとに隠す位置・数が変わる。候補自体に上限はないので、
+   対象文字が4か所以上ある語でも後ろの位置が空欄になりうる。 */
 function blankPositions(wordStr, L) {
   const chars = [...wordStr];
   const pos = [];
@@ -1079,7 +1083,7 @@ function blankPositions(wordStr, L) {
     if (L.blankChars.includes(c)) pos.push(i);
     else if (L.n === 12 && c === "う" && i > 0 && O_DAN.includes(chars[i - 1])) pos.push(i);
   });
-  return pos.slice(0, 3);
+  return pos;
 }
 function pickDistractors(answer, pools, n, exclude) {
   const ex = exclude || "";
@@ -1143,10 +1147,154 @@ function expandWordPool(L) {
   return progress.wordOpen[L.n] - before;
 }
 
+/* ===== 空欄の段階（最初は固定、慣れたら可変） =====
+   隠す位置を最初から変えると、問題の増え方に対して難易度が上がりすぎる。
+   レベルごとに段階を分け、余裕クリア（ことばノーミス／チェック全問正解）で開く。
+     段階0 固定：対象文字の出現箇所すべて（最大3か所）を毎回隠す（従来どおり）。
+                  同じ語は毎回同じ隠し方で、課題の形式に慣れるための段階。
+     段階1 場所が変わる：原則1か所だけ隠し、場所が回ごとに変わる。
+                  残りの対象文字は見えているので手がかりがあり、負荷は段階0以下。
+     段階2 数も変わる：1〜最大3か所の部分集合で、場所も数も変わる。
+   段階1→2は、段階1のことばづくりを余裕クリアしたときだけ開く
+   （チェック全問正解では開かない。段階1を実際に経験してから次へ進む）。
+   既にクリア済みのレベルは慣れているものとして段階2から始める。
+   「すこしずつ」では、余裕クリアのたびに「語彙+2」と「空欄の段階上げ」を
+   交互に行い、語彙数と隠し方が同時に難しくならないようにする。 */
+function blankStageOf(L) {
+  const saved = (progress.blankStage || {})[L.n];
+  if (saved === 0 || saved === 1 || saved === 2) return saved;
+  return (progress.cleared || []).includes(L.n) ? 2 : 0;
+}
+function advanceBlankStage(L, source) {
+  const stage = blankStageOf(L);
+  const next = stage === 0 ? 1 : (stage === 1 && source === 'word' ? 2 : stage);
+  if (next === stage) return 0;
+  if (!progress.blankStage || typeof progress.blankStage !== "object") progress.blankStage = {};
+  progress.blankStage[L.n] = next;
+  saveProgress();
+  return next;
+}
+const blankStageMessage = stageUp =>
+  stageUp === 1 ? " かくす ところが かわるように なったよ！" :
+  stageUp === 2 ? " かくす ところの かずも かわるよ！" : "";
+/* 余裕クリア時の報酬。「すこしずつ」では語彙追加と段階上げを交互にする。 */
+function onEasyClear(L, source) {
+  if (!wordPoolSelect || wordPoolSelect.value !== 'gradual') {
+    return { gained: 0, stageUp: advanceBlankStage(L, source) };
+  }
+  if (!progress.rewardTurn || typeof progress.rewardTurn !== "object") progress.rewardTurn = {};
+  if (blankStageOf(L) < 2 && progress.rewardTurn[L.n] === 'blank') {
+    const stageUp = advanceBlankStage(L, source);
+    if (stageUp) { progress.rewardTurn[L.n] = 'vocab'; saveProgress(); return { gained: 0, stageUp }; }
+    /* チェックでは段階1→2が開かない。その回は語彙を増やし、次回に持ち越す */
+    return { gained: expandWordPool(L), stageUp: 0 };
+  }
+  const gained = expandWordPool(L);
+  progress.rewardTurn[L.n] = 'blank';
+  saveProgress();
+  if (!gained) return { gained: 0, stageUp: advanceBlankStage(L, source) };
+  return { gained, stageUp: 0 };
+}
+
+/* ===== 空欄の計画 =====
+   セッションの全語について、段階に応じた隠す位置を決める。
+   1. まず対象文字の網羅を割り当てる：出題語彙の中に現れる対象文字は、
+      セッション内で少なくとも1回は空欄になる（「すこしずつ」の初期語彙でも
+      五十音の対象文字が全部出題対象になる保証を、候補ではなく実際の空欄で守る）。
+      担い手の少ない文字から割り当て、1語に偏らないよう空きのある語を選ぶ。
+   2. 段階0は候補すべて、段階1は原則1か所（網羅に必要な語だけ例外）、
+      段階2は追加を確率で増やす（2か所目は55%、3か所目は35%）。
+   3. 段階1・2で前回と同じ隠し方になった語は、網羅を壊さない範囲で変える。
+      前回の隠し方は progress.blankLast に保存する（旧進捗には無い項目で、
+      無ければ空として扱うため既存進捗は壊れない）。 */
+const BLANK_MAX = 3;
+function blankTargetChars(L) { return L.n === 11 ? L.blankChars : L.focus; }
+function planSessionBlanks(queue, L) {
+  const stage = blankStageOf(L);
+  const cand = queue.map(id => blankPositions(WORDS[id], L));
+  const assigned = queue.map(() => new Set());
+  const cap = i => Math.min(BLANK_MAX, cand[i].length);
+  const charAt = (i, p) => WORDS[queue[i]][p];
+  if (stage === 0) {
+    cand.forEach((ps, i) => ps.slice(0, BLANK_MAX).forEach(p => assigned[i].add(p)));
+  } else {
+    const targets = blankTargetChars(L).filter(c =>
+      cand.some((ps, i) => ps.some(p => charAt(i, p) === c)));
+    const carrierCount = c => cand.filter((ps, i) => ps.some(p => charAt(i, p) === c)).length;
+    shuffle(targets);
+    targets.sort((a, b) => carrierCount(a) - carrierCount(b));
+    const covered = () => {
+      const s = new Set();
+      assigned.forEach((set, i) => set.forEach(p => s.add(charAt(i, p))));
+      return s;
+    };
+    for (const c of targets) {
+      if (covered().has(c)) continue;
+      const carriers = queue.map((id, i) => i).filter(i => cand[i].some(p => charAt(i, p) === c));
+      shuffle(carriers);
+      carriers.sort((a, b) =>
+        (assigned[a].size >= cap(a)) - (assigned[b].size >= cap(b)) ||
+        assigned[a].size - assigned[b].size);
+      const i = carriers[0];
+      const ps = cand[i].filter(p => charAt(i, p) === c && !assigned[i].has(p));
+      assigned[i].add(ps[Math.floor(Math.random() * ps.length)]);
+    }
+    queue.forEach((id, i) => {
+      if (!cand[i].length) return;
+      if (!assigned[i].size) assigned[i].add(cand[i][Math.floor(Math.random() * cand[i].length)]);
+      if (stage === 2) {
+        for (const p of shuffle(cand[i].filter(p => !assigned[i].has(p)))) {
+          if (assigned[i].size >= cap(i)) break;
+          if (Math.random() < (assigned[i].size === 1 ? 0.55 : 0.35)) assigned[i].add(p);
+        }
+      }
+    });
+    /* 前回と同じ隠し方を避ける（段階0は固定が目的なので対象外） */
+    if (!progress.blankLast || typeof progress.blankLast !== "object") progress.blankLast = {};
+    const targetSet = new Set(targets);
+    const charCounts = () => {
+      const m = new Map();
+      assigned.forEach((set, i) => set.forEach(p => m.set(charAt(i, p), (m.get(charAt(i, p)) || 0) + 1)));
+      return m;
+    };
+    queue.forEach((id, i) => {
+      const cur = [...assigned[i]].sort((a, b) => a - b);
+      const last = progress.blankLast[L.n + ":" + id];
+      if (!Array.isArray(last) || cand[i].length < 2 ||
+          cur.join(",") !== last.slice().sort((a, b) => a - b).join(",")) return;
+      const counts = charCounts();
+      const removable = p => assigned[i].size > 1 &&
+        (!targetSet.has(charAt(i, p)) || counts.get(charAt(i, p)) > 1);
+      const mutations = [];
+      cand[i].forEach(p => {
+        if (assigned[i].has(p)) {
+          if (stage === 2 && removable(p)) mutations.push(() => assigned[i].delete(p));
+          cand[i].filter(q => !assigned[i].has(q)).forEach(q => {
+            if (removable(p) || charAt(i, q) === charAt(i, p) ||
+                (assigned[i].size === 1 && !targetSet.has(charAt(i, p))) ||
+                (assigned[i].size === 1 && counts.get(charAt(i, p)) > 1))
+              mutations.push(() => { assigned[i].delete(p); assigned[i].add(q); });
+          });
+        } else if (stage === 2 && assigned[i].size < cap(i)) {
+          mutations.push(() => assigned[i].add(p));
+        }
+      });
+      if (mutations.length) mutations[Math.floor(Math.random() * mutations.length)]();
+    });
+  }
+  if (!progress.blankLast || typeof progress.blankLast !== "object") progress.blankLast = {};
+  queue.forEach((id, i) => {
+    progress.blankLast[L.n + ":" + id] = [...assigned[i]].sort((a, b) => a - b);
+  });
+  saveProgress();
+  return assigned.map(set => [...set].sort((a, b) => a - b));
+}
+
 function startWordSession() {
   show("game");
   document.getElementById("gameTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " の ことば";
-  gSession = { queue: shuffle(openWords(curLevel)), idx: 0, fails: 0 };
+  const queue = shuffle(openWords(curLevel));
+  gSession = { queue, blanks: planSessionBlanks(queue, curLevel), idx: 0, fails: 0 };
   loadGameWord();
 }
 function buildGameTiles(needed, wordStr) {
@@ -1165,7 +1313,8 @@ function loadGameWord() {
   const id = gSession.queue[gSession.idx];
   const wordStr = WORDS[id];
   const chars = [...wordStr];
-  const blanks = blankPositions(wordStr, curLevel);
+  const blanks = (gSession.blanks && gSession.blanks[gSession.idx]) ||
+    planSessionBlanks([id], curLevel)[0];
   gWord = { id, wordStr, chars };
   gSlots = chars.map((c, i) => ({ char: c, blank: blanks.includes(i), tileIndex: null, locked: !blanks.includes(i) }));
   const needed = blanks.map(i => chars[i]);
@@ -1292,9 +1441,9 @@ function onWordClear() {
 document.getElementById("wordNextBtn").addEventListener("click", () => {
   document.getElementById("wordFx").classList.remove("active");
   if (gSession.idx >= gSession.queue.length - 1) {
-    const gained = gSession.fails === 0 ? expandWordPool(curLevel) : 0;
+    const reward = gSession.fails === 0 ? onEasyClear(curLevel, 'word') : { gained: 0, stageUp: 0 };
     showResult({
-      title: "🎉 ことば ぜんぶ できた！" + (gained ? " あたらしい ことばが " + gained + "こ ふえたよ！" : ""), stars: 3,
+      title: "🎉 ことば ぜんぶ できた！" + (reward.gained ? " あたらしい ことばが " + reward.gained + "こ ふえたよ！" : "") + blankStageMessage(reward.stageUp), stars: 3,
       retryLabel: "もういちど ことば", onRetry: () => startWordSession(),
       nextLabel: "チェックに いく ▶", onNext: () => startCheck()
     });
@@ -1443,9 +1592,10 @@ function finishCheck() {
   const upgraded = Boolean(harder && automaticDifficulty.checked && cSession.score === cSession.qs.length);
   if (upgraded) setChoiceDifficulty(harder);
   const nextL = LEVELS.find(L => L.n === curLevel.n + 1);
-  const gainedWords = cSession.score === cSession.qs.length ? expandWordPool(curLevel) : 0;
+  const reward = cSession.score === cSession.qs.length ? onEasyClear(curLevel, 'check') : { gained: 0, stageUp: 0 };
+  const gainedWords = reward.gained;
   showResult({
-    title: (passed ? "⭐ レベルクリア！" : "あと すこし！ (" + cSession.score + "/" + cSession.qs.length + ")") + (gainedWords ? " あたらしい ことばが " + gainedWords + "こ ふえたよ！" : ""),
+    title: (passed ? "⭐ レベルクリア！" : "あと すこし！ (" + cSession.score + "/" + cSession.qs.length + ")") + (gainedWords ? " あたらしい ことばが " + gainedWords + "こ ふえたよ！" : "") + blankStageMessage(reward.stageUp),
     stars: cSession.score, total: cSession.qs.length,
     retryLabel: "もういちど チェック", onRetry: () => startCheck(),
     nextLabel: passed && nextL ? "つぎのレベル ▶" : null,
