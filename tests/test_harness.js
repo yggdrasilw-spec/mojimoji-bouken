@@ -51,9 +51,9 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
 
 (async () => {
   /* ===== ひらがな ===== */
-  ok(Object.keys(WORDS_H).length === 158, "WORDS_H=158");
-  ok(Object.keys(WORDS_K).length === 150, "WORDS_K=150");
-  ok(Object.keys(IMG).length === 208, "IMG=208, got " + Object.keys(IMG).length);
+  ok(Object.keys(WORDS_H).length === 208, "WORDS_H=208");
+  ok(Object.keys(WORDS_K).length === 200, "WORDS_K=200");
+  ok(Object.keys(IMG).length === 246, "IMG=246, got " + Object.keys(IMG).length);
   ok(ALL_ITEMS_H.length === 106 && ALL_ITEMS_K.length === 106, "ALL_ITEMS 106/106");
   ok(SEION_ROWS_K[0].join("") === "アイウエオ", "SEION_ROWS_K");
   ok(WORDS.ame === "あめ" && MODE === "hira", "default mode hira");
@@ -140,6 +140,39 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(WORDS.usagi === "ウサギ", "kata dataset bound");
   MODE = "hira"; bindDS(); progress = PROG.hira;
   ok(WORDS.usagi === "うさぎ", "hira dataset rebound");
+
+
+  /* ===== 追加語彙・五十音網羅・すこしずつプール ===== */
+  for (const [modeName, W, Ls] of [["hira", WORDS_H, LEVELS_H], ["kata", WORDS_K, LEVELS_K]]) {
+    MODE = modeName; bindDS(); progress = PROG[modeName];
+    // tier1（最初に開く段階）の語彙で五十音全部（清音46）を網羅
+    const tier1Chars = new Set(Object.entries(W).filter(([id]) => tierOf(id) === 1).flatMap(([, w]) => [...w]));
+    const seion = modeName === "hira" ? "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+                                       : "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン";
+    ok([...seion].every(c => tier1Chars.has(c)), modeName + " tier1 covers all gojuon: " + [...seion].filter(c => !tier1Chars.has(c)).join(""));
+    // 各レベル全語彙で対象文字を網羅（空欄として出題できる）
+    for (const L of Ls) {
+      const blankChars = new Set(L.words.flatMap(id => blankPositions(W[id], L).map(i => W[id][i])));
+      const need = (modeName === "kata" && L.n === 9) ? ["ワ","ン"] : L.n === 11 ? (modeName === "hira" ? ["ゃ","ゅ","ょ"] : ["ャ","ュ","ョ"])
+                 : L.n === 12 ? (modeName === "hira" ? ["っ","ー"] : ["ッ","ー"]) : L.focus;
+      ok(need.every(c => blankChars.has(c)), modeName + " L" + L.n + " blank coverage: " + need.filter(c => !blankChars.has(c)).join(""));
+    }
+    // gradual: 初期5語でレベル1〜9の対象文字を網羅、余裕クリアで+2
+    wordPoolSelect.value = 'gradual'; progress.wordOpen = {};
+    for (const L of Ls) {
+      ok(openWords(L).length === wordPoolStart(L), modeName + " gradual start L" + L.n);
+      if (L.n <= 9) {
+        const bc = new Set(openWords(L).flatMap(id => blankPositions(W[id], L).map(i => W[id][i])));
+        ok(L.focus.filter(c => c !== "ヲ").every(c => bc.has(c)), modeName + " gradual initial covers focus L" + L.n + ": " + L.focus.filter(c => !bc.has(c)).join(""));
+      }
+    }
+    const L1 = Ls[0]; const before = openWordCount(L1);
+    ok(expandWordPool(L1) === 2 && openWordCount(L1) === before + 2, modeName + " expand +2");
+    wordPoolSelect.value = 'all';
+    ok(openWords(L1).length === L1.words.length, modeName + " all mode full pool");
+    ok(expandWordPool(L1) === 0, modeName + " all mode no expand");
+  }
+  MODE = "hira"; bindDS(); progress = PROG.hira;
 
   console.log(`\n=== RESULT: pass=${pass} fail=${fail} ===`);
   process.exit(fail ? 1 : 0);

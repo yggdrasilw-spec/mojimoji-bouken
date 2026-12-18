@@ -68,6 +68,8 @@
   #coverStamps { display:flex; gap:3px; }
   .cstamp { width:30px; height:27px; opacity:.16; filter:grayscale(1); }
   .cstamp.got { opacity:1; filter:none; }
+  .choice-settings { position:absolute; left:50%; transform:translateX(-50%); bottom:8px; z-index:60; background:rgba(255,255,255,.88); border-radius:14px; padding:6px 16px; max-width:1040px; text-align:center; line-height:1.7; }
+  .choice-settings summary { cursor:pointer; font-weight:800; }
   #teacherBtn { position:absolute; left:16px; bottom:12px; background:rgba(255,255,255,.65); border:none; border-radius:10px; font-size:16px; padding:6px 12px; cursor:pointer; color:#47608f; font-family:inherit; z-index:60; }
 
   /* ===== レベル選択 ===== */
@@ -315,6 +317,9 @@
       <label for="choiceDifficulty">えらぶ もじ</label>
       <select id="choiceDifficulty"><option value="basic">きほん</option><option value="similar">にた もじ</option><option value="challenge">チャレンジ</option></select>
       <label><input id="choiceAuto" type="checkbox"> ぜんもん せいかいしたら むずかしくする</label>
+      <label for="wordPoolMode">ことばの かず</label>
+      <select id="wordPoolMode"><option value="all">ぜんぶ</option><option value="gradual">すこしずつ（支援用）</option></select>
+      <span>はじめ5〜7語、ノーミス／全問正解で2語ずつ増えます</span>
     </details>
   </div>
 
@@ -451,7 +456,7 @@
 <script>
 "use strict";
 /* ===== 画像データ（ビルド時に差し込み） ===== */
-const IMG = {"ahiru": "img/ahiru.jpg", "aisu": "img/aisu.jpg", "ame": "img/ame.jpg", "ashi": "img/ashi.jpg", "bajji": "img/bajji.jpg", "banana": "img/banana.jpg", "basu": "img/basu.jpg", "bentou": "img/bentou.jpg", "beru": "img/beru.jpg", "booru": "img/booru.jpg", "booruwonageru": "img/booruwonageru.jpg", "boushi": "img/boushi.jpg", "budou": "img/budou.jpg", "buta": "img/buta.jpg", "byouin": "img/byouin.jpg", "chaahan": "img/chaahan.jpg", "chawan": "img/chawan-v2.jpg", "chiitaa": "img/chiitaa.jpg", "chiizu": "img/chiizu.jpg", "chizu": "img/chizu.jpg", "choko": "img/choko.jpg", "chouchou": "img/chouchou.jpg", "chuurippu": "img/chuurippu.jpg", "dachou": "img/dachou.jpg", "densha": "img/densha.jpg", "denwa": "img/denwa.jpg", "doonatsu": "img/doonatsu.jpg", "ebi": "img/ebi.jpg", "eki": "img/eki.jpg", "enpitsu": "img/enpitsu.jpg", "ewokaku": "img/ewokaku.jpg", "fune": "img/fune.jpg", "furuutsu": "img/furuutsu.jpg", "fuusen": "img/fuusen.jpg", "gakkou": "img/gakkou.jpg", "gamu": "img/gamu.jpg", "geemu": "img/geemu.jpg", "gitaa": "img/gitaa.jpg", "gorira": "img/gorira.jpg", "gyouza": "img/gyouza.jpg", "gyuunyuu": "img/gyuunyuu.jpg", "hachi": "img/hachi.jpg", "hamusutaa": "img/hamusutaa.jpg", "hana": "img/hana.jpg", "hankachi": "img/hankachi.jpg", "hawomigaku": "img/hawomigaku.jpg", "hebi": "img/hebi.jpg", "hikouki": "img/hikouki.jpg", "himawari": "img/himawari.jpg", "hitsuji": "img/hitsuji.jpg", "hiyoko": "img/hiyoko.jpg", "hon": "img/hon.jpg", "honwoyomu": "img/honwoyomu.jpg", "hoshi": "img/hoshi.jpg", "hoshiwomiru": "img/hoshiwomiru.jpg", "hotaru": "img/hotaru.jpg", "hoteru": "img/hoteru.jpg", "hyou": "img/hyou.jpg", "ichigo": "img/ichigo.jpg", "ika": "img/ika.jpg", "inu": "img/inu.jpg", "iruka": "img/iruka.jpg", "isu": "img/isu.jpg", "jagaimo": "img/jagaimo.jpg", "jitensha": "img/jitensha.jpg", "jourou": "img/jourou.jpg", "juusu": "img/juusu.jpg", "kabocha": "img/kabocha.jpg", "kabutomushi": "img/kabutomushi.jpg", "kamera": "img/kamera.jpg", "kani": "img/kani.jpg", "kappu": "img/kappu.jpg", "karasu": "img/karasu.jpg", "karee": "img/karee.jpg", "kasa": "img/kasa.jpg", "katatsumuri": "img/katatsumuri.jpg", "kawa": "img/kawa.jpg", "keeki": "img/keeki.jpg", "keekiwotsukuru": "img/keekiwotsukuru.jpg", "keshigomu": "img/keshigomu.jpg", "kinoko": "img/kinoko.jpg", "kippu": "img/kippu.jpg", "kirin": "img/kirin.jpg", "kisha": "img/kisha.jpg", "kitte": "img/kitte.jpg", "kiui": "img/kiui.jpg", "koara": "img/koara.jpg", "konnyaku": "img/konnyaku-v2.jpg", "kuchi": "img/kuchi.jpg", "kujira": "img/kujira.jpg", "kukkii": "img/kukkii.jpg", "kuma": "img/kuma.jpg", "kumo": "img/kumo.jpg", "kuruma": "img/kuruma.jpg", "kutsu": "img/kutsu.jpg", "kutsushita": "img/kutsushita.jpg", "kutsuwohaku": "img/kutsuwohaku.jpg", "kuwagata": "img/kuwagata.jpg", "kyabetsu": "img/kyabetsu.jpg", "kyouryuu": "img/kyouryuu.jpg", "kyuuri": "img/kyuuri.jpg", "maguro": "img/maguro.jpg", "manbou": "img/manbou.jpg", "medamayaki": "img/medamayaki.jpg", "megane": "img/megane.jpg", "meganewokakeru": "img/meganewokakeru.jpg", "meron": "img/meron.jpg", "mikan": "img/mikan.jpg", "mimi": "img/mimi.jpg", "mizuwonomu": "img/mizuwonomu.jpg", "momo": "img/momo.jpg", "momonga": "img/momonga-v2.jpg", "mori": "img/mori.jpg", "mukade": "img/mukade.jpg", "nami": "img/nami.jpg", "nashi": "img/nashi.jpg", "nasubi": "img/nasubi.jpg", "neko": "img/neko.jpg", "nekowonaderu": "img/nekowonaderu.jpg", "netto": "img/netto.jpg", "nezumi": "img/nezumi.jpg", "niji": "img/niji.jpg", "ninjin": "img/ninjin.jpg", "nohara": "img/nohara.jpg", "nooto": "img/nooto.jpg", "nuno": "img/nuno.jpg", "nuudoru": "img/nuudoru.jpg", "onigiri": "img/onigiri.jpg", "orenji": "img/orenji.jpg", "origami": "img/origami.jpg", "pan": "img/pan.jpg", "panda": "img/panda.jpg", "pengin": "img/pengin.jpg", "pianowohiku": "img/pianowohiku.jpg", "posuto": "img/posuto.jpg", "purin": "img/purin.jpg", "raion": "img/raion.jpg", "rakuda": "img/rakuda.jpg", "ramen": "img/ramen.jpg", "randoseru": "img/randoseru.jpg", "rappa": "img/rappa.jpg", "remon": "img/remon.jpg", "ringo": "img/ringo.jpg", "ringowotaberu": "img/ringowotaberu.jpg", "risu": "img/risu.jpg", "robotto": "img/robotto.jpg", "rousoku": "img/rousoku.jpg", "rubii": "img/rubii.jpg", "ryokan": "img/ryokan.jpg", "ryukku": "img/ryukku.jpg", "ryuu": "img/ryuu.jpg", "sakana": "img/sakana.jpg", "sakanawotsuru": "img/sakanawotsuru.jpg", "sakkaa": "img/sakkaa.jpg", "sakura": "img/sakura.jpg", "sarada": "img/sarada.jpg", "saru": "img/saru.jpg", "seetaa": "img/seetaa.jpg", "semi": "img/semi.jpg", "shabon": "img/shabon.jpg", "shanpuu": "img/shanpuu.jpg", "shashin": "img/shashin.jpg", "shatsu": "img/shatsu.jpg", "shika": "img/shika.jpg", "shokupan": "img/shokupan.jpg", "shuukuriimu": "img/shuukuriimu.jpg", "sofa": "img/sofa.jpg", "sori": "img/sori.jpg", "suika": "img/suika.jpg", "supuun": "img/supuun.jpg", "sushi": "img/sushi.jpg", "suzume": "img/suzume.jpg", "taiyou": "img/taiyou.jpg", "tako": "img/tako.jpg", "takushii": "img/takushii.jpg", "tanpopo": "img/tanpopo.jpg", "tanuki": "img/tanuki.jpg", "tebukuro": "img/tebukuro.jpg", "tegami": "img/tegami.jpg", "tegamiwokaku": "img/tegamiwokaku.jpg", "tento": "img/tento.jpg", "terebi": "img/terebi.jpg", "terevewomiru": "img/terevewomiru.jpg", "tokei": "img/tokei.jpg", "tomato": "img/tomato.jpg", "tora": "img/tora.jpg", "torakku": "img/torakku.jpg", "tori": "img/tori.jpg", "tsubame": "img/tsubame.jpg", "tsuki": "img/tsuki.jpg", "tsukue": "img/tsukue.jpg", "tsumiki": "img/tsumiki.jpg", "uma": "img/uma.jpg", "usagi": "img/usagi.jpg", "ushi": "img/ushi.jpg", "utawoutau": "img/utawoutau.jpg", "waffuru": "img/waffuru.jpg", "wani": "img/wani.jpg", "yagi": "img/yagi.jpg", "yama": "img/yama.jpg", "yotto": "img/yotto.jpg", "yuki": "img/yuki.jpg", "yukidaruma": "img/yukidaruma.jpg", "yunikoon": "img/yunikoon.jpg", "zasshi": "img/zasshi.jpg", "zerii": "img/zerii.jpg", "zou": "img/zou.jpg", "zubon": "img/zubon.jpg"};
+const IMG = {"ahiru": "img/ahiru.jpg", "aisu": "img/aisu.jpg", "ame": "img/ame.jpg", "ashi": "img/ashi.jpg", "bajji": "img/bajji.jpg", "banana": "img/banana.jpg", "basu": "img/basu.jpg", "beddo": "img/beddo.jpg", "bentou": "img/bentou.jpg", "beru": "img/beru.jpg", "biizu": "img/biizu.jpg", "booru": "img/booru.jpg", "booruwonageru": "img/booruwonageru.jpg", "boushi": "img/boushi.jpg", "budou": "img/budou.jpg", "buranko": "img/buranko.jpg", "buta": "img/buta.jpg", "byouin": "img/byouin.jpg", "chaahan": "img/chaahan.jpg", "chawan": "img/chawan-v2.jpg", "chiitaa": "img/chiitaa.jpg", "chiizu": "img/chiizu.jpg", "chijimu": "img/chijimu.jpg", "chizu": "img/chizu.jpg", "choko": "img/choko.jpg", "chouchou": "img/chouchou.jpg", "chuurippu": "img/chuurippu.jpg", "dachou": "img/dachou.jpg", "densha": "img/densha.jpg", "denwa": "img/denwa.jpg", "doa": "img/doa.jpg", "doonatsu": "img/doonatsu.jpg", "ebi": "img/ebi.jpg", "eki": "img/eki.jpg", "enpitsu": "img/enpitsu.jpg", "ewokaku": "img/ewokaku.jpg", "fuku": "img/fuku.jpg", "fune": "img/fune.jpg", "furuutsu": "img/furuutsu.jpg", "fuusen": "img/fuusen.jpg", "gakkou": "img/gakkou.jpg", "gamu": "img/gamu.jpg", "geemu": "img/geemu.jpg", "gitaa": "img/gitaa.jpg", "gohan": "img/gohan.jpg", "gorira": "img/gorira.jpg", "gumi": "img/gumi.jpg", "gyouza": "img/gyouza.jpg", "gyuunyuu": "img/gyuunyuu.jpg", "ha": "img/ha.jpg", "hachi": "img/hachi.jpg", "hamusutaa": "img/hamusutaa.jpg", "hana": "img/hana.jpg", "hankachi": "img/hankachi.jpg", "hasami": "img/hasami.jpg", "hata": "img/hata.jpg", "hawomigaku": "img/hawomigaku.jpg", "hebi": "img/hebi.jpg", "hikouki": "img/hikouki.jpg", "himawari": "img/himawari.jpg", "hitsuji": "img/hitsuji.jpg", "hiyoko": "img/hiyoko.jpg", "hon": "img/hon.jpg", "honwoyomu": "img/honwoyomu.jpg", "hoshi": "img/hoshi.jpg", "hoshiwomiru": "img/hoshiwomiru.jpg", "hotaru": "img/hotaru.jpg", "hoteru": "img/hoteru.jpg", "hyou": "img/hyou.jpg", "ichigo": "img/ichigo.jpg", "ie": "img/ie.jpg", "ika": "img/ika.jpg", "ike": "img/ike.jpg", "inu": "img/inu.jpg", "iruka": "img/iruka.jpg", "ishi": "img/ishi.jpg", "isu": "img/isu.jpg", "jagaimo": "img/jagaimo.jpg", "jitensha": "img/jitensha.jpg", "jourou": "img/jourou.jpg", "juusu": "img/juusu.jpg", "kabocha": "img/kabocha.jpg", "kabutomushi": "img/kabutomushi.jpg", "kagi": "img/kagi.jpg", "kame": "img/kame.jpg", "kamera": "img/kamera.jpg", "kani": "img/kani.jpg", "kao": "img/kao.jpg", "kappu": "img/kappu.jpg", "karasu": "img/karasu.jpg", "karee": "img/karee.jpg", "kasa": "img/kasa.jpg", "katatsumuri": "img/katatsumuri.jpg", "kawa": "img/kawa.jpg", "kaze": "img/kaze.jpg", "keeki": "img/keeki.jpg", "keekiwotsukuru": "img/keekiwotsukuru.jpg", "keshigomu": "img/keshigomu.jpg", "ki": "img/ki.jpg", "kinoko": "img/kinoko.jpg", "kippu": "img/kippu.jpg", "kirin": "img/kirin.jpg", "kisha": "img/kisha.jpg", "kitte": "img/kitte.jpg", "kiui": "img/kiui.jpg", "koara": "img/koara.jpg", "koma": "img/koma.jpg", "konnyaku": "img/konnyaku-v2.jpg", "kuchi": "img/kuchi.jpg", "kujira": "img/kujira.jpg", "kukkii": "img/kukkii.jpg", "kuma": "img/kuma.jpg", "kumo": "img/kumo.jpg", "kureyon": "img/kureyon.jpg", "kuruma": "img/kuruma.jpg", "kusa": "img/kusa.jpg", "kutsu": "img/kutsu.jpg", "kutsushita": "img/kutsushita.jpg", "kutsuwohaku": "img/kutsuwohaku.jpg", "kuwagata": "img/kuwagata.jpg", "kyabetsu": "img/kyabetsu.jpg", "kyouryuu": "img/kyouryuu.jpg", "kyuuri": "img/kyuuri.jpg", "mado": "img/mado.jpg", "maguro": "img/maguro.jpg", "mame": "img/mame.jpg", "manbou": "img/manbou.jpg", "me": "img/me.jpg", "medamayaki": "img/medamayaki.jpg", "megane": "img/megane.jpg", "meganewokakeru": "img/meganewokakeru.jpg", "meron": "img/meron.jpg", "mikan": "img/mikan.jpg", "mimi": "img/mimi.jpg", "mizuwonomu": "img/mizuwonomu.jpg", "momo": "img/momo.jpg", "momonga": "img/momonga-v2.jpg", "mori": "img/mori.jpg", "mukade": "img/mukade.jpg", "nami": "img/nami.jpg", "nashi": "img/nashi.jpg", "nasubi": "img/nasubi.jpg", "neko": "img/neko.jpg", "nekowonaderu": "img/nekowonaderu.jpg", "netto": "img/netto.jpg", "nezumi": "img/nezumi.jpg", "niji": "img/niji.jpg", "niku": "img/niku.jpg", "ninjin": "img/ninjin.jpg", "nohara": "img/nohara.jpg", "nooto": "img/nooto.jpg", "nori": "img/nori.jpg", "nuno": "img/nuno.jpg", "nuudoru": "img/nuudoru.jpg", "ocha": "img/ocha.jpg", "onigiri": "img/onigiri.jpg", "orenji": "img/orenji.jpg", "origami": "img/origami.jpg", "pan": "img/pan.jpg", "panda": "img/panda.jpg", "pengin": "img/pengin.jpg", "piano": "img/piano.jpg", "pianowohiku": "img/pianowohiku.jpg", "posuto": "img/posuto.jpg", "purin": "img/purin.jpg", "puuru": "img/puuru.jpg", "raion": "img/raion.jpg", "rakuda": "img/rakuda.jpg", "ramen": "img/ramen.jpg", "randoseru": "img/randoseru.jpg", "rappa": "img/rappa.jpg", "remon": "img/remon.jpg", "ringo": "img/ringo.jpg", "ringowotaberu": "img/ringowotaberu.jpg", "risu": "img/risu.jpg", "robotto": "img/robotto.jpg", "rousoku": "img/rousoku.jpg", "rubii": "img/rubii.jpg", "ryokan": "img/ryokan.jpg", "ryukku": "img/ryukku.jpg", "ryuu": "img/ryuu.jpg", "sakana": "img/sakana.jpg", "sakanawotsuru": "img/sakanawotsuru.jpg", "sakkaa": "img/sakkaa.jpg", "sakura": "img/sakura.jpg", "sarada": "img/sarada.jpg", "saru": "img/saru.jpg", "seetaa": "img/seetaa.jpg", "semi": "img/semi.jpg", "shabon": "img/shabon.jpg", "shanpuu": "img/shanpuu.jpg", "shashin": "img/shashin.jpg", "shatsu": "img/shatsu.jpg", "shika": "img/shika.jpg", "shokupan": "img/shokupan.jpg", "shuukuriimu": "img/shuukuriimu.jpg", "sofa": "img/sofa.jpg", "sori": "img/sori.jpg", "suika": "img/suika.jpg", "supuun": "img/supuun.jpg", "sushi": "img/sushi.jpg", "suzume": "img/suzume.jpg", "taiko": "img/taiko.jpg", "taiyou": "img/taiyou.jpg", "tako": "img/tako.jpg", "takushii": "img/takushii.jpg", "tamago": "img/tamago.jpg", "tanpopo": "img/tanpopo.jpg", "tanuki": "img/tanuki.jpg", "te": "img/te.jpg", "tebukuro": "img/tebukuro.jpg", "tegami": "img/tegami.jpg", "tegamiwokaku": "img/tegamiwokaku.jpg", "tento": "img/tento.jpg", "terebi": "img/terebi.jpg", "terevewomiru": "img/terevewomiru.jpg", "tokei": "img/tokei.jpg", "tomato": "img/tomato.jpg", "tonbo": "img/tonbo.jpg", "tora": "img/tora.jpg", "torakku": "img/torakku.jpg", "tori": "img/tori.jpg", "tsubame": "img/tsubame.jpg", "tsuki": "img/tsuki.jpg", "tsukue": "img/tsukue.jpg", "tsumiki": "img/tsumiki.jpg", "tsuzuku": "img/tsuzuku.jpg", "uma": "img/uma.jpg", "umi": "img/umi.jpg", "usagi": "img/usagi.jpg", "ushi": "img/ushi.jpg", "utawoutau": "img/utawoutau.jpg", "waffuru": "img/waffuru.jpg", "wani": "img/wani.jpg", "yagi": "img/yagi.jpg", "yama": "img/yama.jpg", "yane": "img/yane.jpg", "yotto": "img/yotto.jpg", "yubi": "img/yubi.jpg", "yuki": "img/yuki.jpg", "yukidaruma": "img/yukidaruma.jpg", "yunikoon": "img/yunikoon.jpg", "zasshi": "img/zasshi.jpg", "zerii": "img/zerii.jpg", "zou": "img/zou.jpg", "zubon": "img/zubon.jpg"};
 
 /* ===== 単語データ ===== */
 const WORDS_H = {
@@ -485,6 +490,14 @@ const WORDS_H = {
   ahiru:"あひる", ika:"いか", ebi:"えび", kuma:"くま", nashi:"なし", nezumi:"ねずみ",
   hachi:"はち", hotaru:"ほたる", yagi:"やぎ", tsubame:"つばめ", tanuki:"たぬき", risu:"りす",
   ryukku:"りゅっく", shatsu:"しゃつ",
+  ie:"いえ", umi:"うみ", kagi:"かぎ", kame:"かめ", taiko:"たいこ", te:"て", tonbo:"とんぼ", niku:"にく",
+  ha:"は", hasami:"はさみ", hata:"はた", fuku:"ふく", mado:"まど", mame:"まめ", me:"め", yane:"やね",
+  yubi:"ゆび", tamago:"たまご", ocha:"おちゃ", gohan:"ごはん", kureyon:"くれよん", nooto:"のーと", nori:"のり", kao:"かお",
+  ike:"いけ", ishi:"いし", ki:"き", kusa:"くさ", koma:"こま", buranko:"ぶらんこ",
+  panda:"ぱんだ", kabutomushi:"かぶとむし", hitsuji:"ひつじ", gorira:"ごりら", basu:"ばす",
+  terebi:"てれび", aisu:"あいす", kamera:"かめら", tomato:"とまと", tento:"てんと",
+  gumi:"ぐみ", kaze:"かぜ", chijimu:"ちぢむ", tsuzuku:"つづく", biizu:"びーず", puuru:"ぷーる",
+  doa:"どあ", beddo:"べっど", piano:"ぴあの", zerii:"ぜりー",
 };
 
 /* ===== 五十音表データ ===== */
@@ -546,20 +559,23 @@ const LOOKALIKES = ['ソン', 'ツシ', 'めあぬ'];
 const DIFFICULTIES = ['basic', 'similar', 'challenge'];
 const difficultySelect = document.getElementById('choiceDifficulty');
 const automaticDifficulty = document.getElementById('choiceAuto');
+const wordPoolSelect = document.getElementById('wordPoolMode');
 try {
   const saved = JSON.parse(localStorage.getItem('mojimoji-choice-settings') || '{}') || {};
   if (DIFFICULTIES.includes(saved.difficulty)) difficultySelect.value = saved.difficulty;
   automaticDifficulty.checked = saved.automatic === true;
+  if (['all','gradual'].includes(saved.wordPool)) wordPoolSelect.value = saved.wordPool;
 } catch (error) { /* Use the default settings when browser storage is unavailable. */ }
 function saveChoiceSettings() {
   try {
     localStorage.setItem('mojimoji-choice-settings', JSON.stringify({
-      difficulty: difficultySelect.value, automatic: automaticDifficulty.checked
+      difficulty: difficultySelect.value, automatic: automaticDifficulty.checked, wordPool: wordPoolSelect.value
     }));
   } catch (error) { /* The session settings remain usable. */ }
 }
 difficultySelect.addEventListener('change', saveChoiceSettings);
 automaticDifficulty.addEventListener('change', saveChoiceSettings);
+wordPoolSelect.addEventListener('change', saveChoiceSettings);
 function nextDifficulty() {
   return DIFFICULTIES[DIFFICULTIES.indexOf(difficultySelect.value) + 1];
 }
@@ -602,6 +618,14 @@ const WORDS_K = {
   hon:"ホン", tsukue:"ツクエ", isu:"イス", ramen:"ラーメン", kappu:"カップ", beru:"ベル",
   inu:"イヌ", ushi:"ウシ", sakura:"サクラ", himawari:"ヒマワリ", tsuki:"ツキ", hana:"ハナ",
   hoshi:"ホシ", yama:"ヤマ", suika:"スイカ", kinoko:"キノコ", fune:"フネ", momo:"モモ",
+  ie:"イエ", umi:"ウミ", kagi:"カギ", kame:"カメ", taiko:"タイコ", te:"テ", tonbo:"トンボ", niku:"ニク",
+  ha:"ハ", hasami:"ハサミ", hata:"ハタ", fuku:"フク", mado:"マド", mame:"マメ", me:"メ", yane:"ヤネ",
+  yubi:"ユビ", tamago:"タマゴ", ocha:"オチャ", gohan:"ゴハン", kureyon:"クレヨン", nooto:"ノート", nori:"ノリ", kao:"カオ",
+  ike:"イケ", ishi:"イシ", ki:"キ", kusa:"クサ", koma:"コマ", buranko:"ブランコ",
+  ame:"アメ", onigiri:"オニギリ", kasa:"カサ", tegami:"テガミ", tori:"トリ",
+  megane:"メガネ", yukidaruma:"ユキダルマ", boushi:"ボウシ", bentou:"ベントウ", ringo:"リンゴ",
+  gumi:"グミ", kaze:"カゼ", chijimu:"チヂム", tsuzuku:"ツヅク", biizu:"ビーズ", puuru:"プール",
+  doa:"ドア", beddo:"ベッド", piano:"ピアノ", geemu:"ゲーム", zasshi:"ザッシ",
 };
 const LEVELS_K = [
   { n:1,  name:"ア行", focus:["ア","イ","ウ","エ","オ"], words:["aisu","ika","usagi","ebi","orenji","ahiru","iruka","ichigo","uma","enpitsu","origami","inu","ushi"] },
@@ -618,6 +642,34 @@ const LEVELS_K = [
   { n:12, name:"促音・長音", focus:["ッ","ー"], words:["bajji","netto","torakku","kippu","keeki","supuun","seetaa","yotto","sakkaa","kukkii","booru","ramen","kappu"] }
 ];
 LEVELS_K.forEach(L => { if (!L.blankChars) L.blankChars = L.focus; L.checkItems = (L.n === 12) ? [] : L.focus; });
+
+/* ===== 追加語彙のレベル割り当て（2026-12-19、非破壊追加） =====
+   既存のレベル定義・語彙・進捗は変更せず、末尾へ追加する。
+   tier: 語彙の段階。1=短く身近、2=少し長い、3=長い。
+   既存語彙は tier 1（先に開く）。「すこしずつ」では tier 順に開かれる。 */
+const EXTRA_WORD_LEVELS = {
+  hira: { 1:["ie","umi","ike","ishi","aisu"], 2:["kagi","kame","kao","ki","kusa","koma","kureyon","kabutomushi","kamera"],
+          4:["taiko","te","tonbo","tamago","terebi","tomato","tento"], 5:["niku","nori"],
+          6:["ha","hasami","hata","fuku","hitsuji"], 7:["mado","mame","me"], 8:["yane","yubi"],
+          10:["gohan","buranko","panda","gorira","basu","gumi","kaze","chijimu","tsuzuku","biizu","puuru","doa","beddo","piano","zerii","pianowohiku"], 11:["ocha"], 12:["nooto"] },
+  kata: { 1:["ie","umi","ike","ishi","ame","onigiri"], 2:["kagi","kame","kao","ki","kusa","koma","kureyon","kasa"],
+          4:["taiko","te","tonbo","tamago","tegami","tori"], 5:["niku","nori"],
+          6:["ha","hasami","hata","fuku"], 7:["mado","mame","me","megane"], 8:["yane","yubi","yukidaruma","ringo"],
+          10:["gohan","buranko","boushi","bentou","gumi","kaze","chijimu","tsuzuku","biizu","puuru","doa","beddo","piano","geemu","zasshi","pengin"], 11:["ocha"], 12:["nooto"] }
+};
+for (const [modeName, levels] of [["hira", LEVELS_H], ["kata", LEVELS_K]]) {
+  for (const [n, ids] of Object.entries(EXTRA_WORD_LEVELS[modeName])) {
+    const L = levels.find(x => x.n === Number(n));
+    ids.forEach(id => { if (!L.words.includes(id)) L.words.push(id); });
+  }
+}
+const WORD_TIER = {
+  taiko:2, tonbo:2, hasami:2, tamago:2, ocha:2, gohan:2, kusa:2, aisu:2, kamera:2, tomato:2, tento:2,
+  panda:2, hitsuji:2, gorira:2, terebi:2, ame:2, kasa:2, tegami:2, tori:2, megane:2, bentou:2,
+  kureyon:3, nooto:3, buranko:3, kabutomushi:3, yukidaruma:3, onigiri:3, boushi:3, chijimu:3, tsuzuku:3,
+  biizu:2, puuru:2, piano:2, zerii:2, geemu:2, zasshi:2, beddo:2
+};
+const tierOf = id => WORD_TIER[id] || 1;
 
 /* ===== データセット切替（ひらがな/カタカナ） ===== */
 const DS = {
@@ -638,7 +690,7 @@ bindDS();
 
 /* ===== 状態・進捗 ===== */
 const settings = { tts:true, se:true, hint:true };
-const freshProgress = () => ({ intro:{}, mastered:{}, cleared:[], unlockAll:false });
+const freshProgress = () => ({ intro:{}, mastered:{}, cleared:[], unlockAll:false, wordOpen:{} });
 let PROG = { hira: freshProgress(), kata: freshProgress() };
 try {
   const p = JSON.parse(localStorage.getItem("aiueo_onigiri_v2") || "null");
@@ -919,7 +971,7 @@ function renderLevels() {
     const kanaChips = L.focus.slice(0, 10).map(k => '<i class="' + (progress.mastered[k] ? "done" : "") + '">' + k + '</i>').join("") + (L.focus.length > 10 ? '<i>…</i>' : "");
     card.innerHTML = '<div class="lvnum">' + L.n + '</div><div class="lvname">' + (unlocked ? "" : "🔒 ") + L.name + '</div>' +
       '<div class="lvkana">' + kanaChips + '</div>' +
-      '<div class="lvfoot"><span>' + (cleared ? "⭐ クリア！" : unlocked ? "もじ " + masteredN + "/" + L.focus.length : "まえのレベルを クリアしてね") + '</span><span>ことば ' + L.words.length + '</span></div>';
+      '<div class="lvfoot"><span>' + (cleared ? "⭐ クリア！" : unlocked ? "もじ " + masteredN + "/" + L.focus.length : "まえのレベルを クリアしてね") + '</span><span>ことば ' + (wordPoolSelect && wordPoolSelect.value === 'gradual' ? openWordCount(L) + '/' + L.words.length : L.words.length) + '</span></div>';
     if (unlocked) card.addEventListener("click", () => { ac(); seGood(); openLevel(L, "intro"); });
     grid.appendChild(card);
   });
@@ -1005,10 +1057,51 @@ let gSlots = [];       // {char, blank, tileIndex, locked}
 let gTiles = [];       // {char, used}
 let idleTimer = null, gFail = 0, flying = false;
 
+/* ===== ことばプール（特別支援向け「すこしずつ」） =====
+   既定は全語彙（従来どおり）。gradual では各レベル最初は5〜7語だけ出題し、
+   ノーミスクリア／チェック全問正解（余裕クリア）で2語ずつ開く。
+   開く順序：まず対象文字（五十音）を覆う語を優先し、次に tier・短さ順。
+   これにより絞った語彙数でも全ての対象文字が出題対象になる。 */
+const WORD_POOL_STEP = 2;
+const wordPoolStart = L => Math.min(L.words.length, L.n === 8 ? 7 : 5);
+function orderedLevelWords(L) {
+  const rank = new Map(L.words.map((id, i) => [id, [tierOf(id), [...WORDS[id]].length, i]]));
+  const byRank = (a, b) => { const x = rank.get(a), y = rank.get(b); return x[0]-y[0] || x[1]-y[1] || x[2]-y[2]; };
+  const rest = L.words.slice().sort(byRank);
+  const uncovered = new Set(L.focus);
+  const picked = [];
+  while (uncovered.size && rest.length) {
+    let best = null, bestGain = 0;
+    for (const id of rest) {
+      const gain = blankPositions(WORDS[id], L).filter(i => uncovered.has(WORDS[id][i])).length;
+      if (gain > bestGain) { bestGain = gain; best = id; }
+    }
+    if (!best) break;
+    picked.push(best); rest.splice(rest.indexOf(best), 1);
+    blankPositions(WORDS[best], L).forEach(i => uncovered.delete(WORDS[best][i]));
+  }
+  return picked.concat(rest);
+}
+function openWordCount(L) {
+  if (!wordPoolSelect || wordPoolSelect.value !== 'gradual') return L.words.length;
+  const saved = (progress.wordOpen || {})[L.n];
+  return Math.min(L.words.length, Math.max(wordPoolStart(L), saved || wordPoolStart(L)));
+}
+function openWords(L) { return orderedLevelWords(L).slice(0, openWordCount(L)); }
+function expandWordPool(L) {
+  if (!wordPoolSelect || wordPoolSelect.value !== 'gradual') return 0;
+  const before = openWordCount(L);
+  if (before >= L.words.length) return 0;
+  if (!progress.wordOpen) progress.wordOpen = {};
+  progress.wordOpen[L.n] = Math.min(L.words.length, before + WORD_POOL_STEP);
+  saveProgress();
+  return progress.wordOpen[L.n] - before;
+}
+
 function startWordSession() {
   show("game");
   document.getElementById("gameTitle").textContent = "レベル" + curLevel.n + "：" + curLevel.name + " の ことば";
-  gSession = { queue: shuffle(curLevel.words.slice()), idx: 0 };
+  gSession = { queue: shuffle(openWords(curLevel)), idx: 0, fails: 0 };
   loadGameWord();
 }
 function buildGameTiles(needed, wordStr) {
@@ -1128,7 +1221,7 @@ function checkGameWord() {
   if (wrong.length === 0) { onWordClear(); return; }
   const slots = gSlots;
   flying = true;
-  gFail++; seBad(); setMascot("gameMascot", "think");
+  gFail++; if (gSession) gSession.fails++; seBad(); setMascot("gameMascot", "think");
   const slotEls = document.getElementById("slots").children;
   wrong.forEach(i => slotEls[i].classList.add("shake"));
   setTimeout(() => {
@@ -1154,8 +1247,9 @@ function onWordClear() {
 document.getElementById("wordNextBtn").addEventListener("click", () => {
   document.getElementById("wordFx").classList.remove("active");
   if (gSession.idx >= gSession.queue.length - 1) {
+    const gained = gSession.fails === 0 ? expandWordPool(curLevel) : 0;
     showResult({
-      title: "🎉 ことば ぜんぶ できた！", stars: 3,
+      title: "🎉 ことば ぜんぶ できた！" + (gained ? " あたらしい ことばが " + gained + "こ ふえたよ！" : ""), stars: 3,
       retryLabel: "もういちど ことば", onRetry: () => startWordSession(),
       nextLabel: "チェックに いく ▶", onNext: () => startCheck()
     });
@@ -1185,7 +1279,7 @@ function genCheck(L, difficulty = difficultySelect.value) {
   const items = shuffle(L.checkItems.slice());
   items.slice(0, soundN).forEach(it => qs.push({ type: "sound", answer: it, choices: makeChoices(it, L.focus, difficulty) }));
   const bCount = totalQ - qs.length;
-  const words = shuffle(L.words.slice());
+  const words = shuffle(openWords(L));
   for (let i = 0; i < bCount; i++) {
     const id = words[i % words.length];
     const wordStr = WORDS[id];
@@ -1304,8 +1398,9 @@ function finishCheck() {
   const upgraded = Boolean(harder && automaticDifficulty.checked && cSession.score === cSession.qs.length);
   if (upgraded) setChoiceDifficulty(harder);
   const nextL = LEVELS.find(L => L.n === curLevel.n + 1);
+  const gainedWords = cSession.score === cSession.qs.length ? expandWordPool(curLevel) : 0;
   showResult({
-    title: passed ? "⭐ レベルクリア！" : "あと すこし！ (" + cSession.score + "/" + cSession.qs.length + ")",
+    title: (passed ? "⭐ レベルクリア！" : "あと すこし！ (" + cSession.score + "/" + cSession.qs.length + ")") + (gainedWords ? " あたらしい ことばが " + gainedWords + "こ ふえたよ！" : ""),
     stars: cSession.score, total: cSession.qs.length,
     retryLabel: "もういちど チェック", onRetry: () => startCheck(),
     nextLabel: passed && nextL ? "つぎのレベル ▶" : null,
