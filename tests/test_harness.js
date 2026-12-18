@@ -51,9 +51,9 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
 
 (async () => {
   /* ===== ひらがな ===== */
-  ok(Object.keys(WORDS_H).length === 96, "WORDS_H=96");
-  ok(Object.keys(WORDS_K).length === 90, "WORDS_K=90");
-  ok(Object.keys(IMG).length === 160, "IMG=160, got " + Object.keys(IMG).length);
+  ok(Object.keys(WORDS_H).length === 158, "WORDS_H=158");
+  ok(Object.keys(WORDS_K).length === 150, "WORDS_K=150");
+  ok(Object.keys(IMG).length === 208, "IMG=208, got " + Object.keys(IMG).length);
   ok(ALL_ITEMS_H.length === 106 && ALL_ITEMS_K.length === 106, "ALL_ITEMS 106/106");
   ok(SEION_ROWS_K[0].join("") === "アイウエオ", "SEION_ROWS_K");
   ok(WORDS.ame === "あめ" && MODE === "hira", "default mode hira");
