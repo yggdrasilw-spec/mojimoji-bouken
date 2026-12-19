@@ -454,10 +454,12 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(wideSvg.includes('<circle cx="70" cy="90" r="8.8"') &&
      wideSvg.includes('<circle cx="130" cy="90" r="8.8"'),
      "wide/high/big eyes rendered at adjusted position and size");
-  ok(!avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "none" }), 200).includes('opacity="0.6"'),
+  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "none" }), 200).length < defaultSvg.length,
      "brows none removes brow paths");
-  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "thick", browY: "-2" }), 200).includes('stroke-width="7"'),
-     "thick raised brows rendered");
+  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "thick", browY: "-2" }), 200).includes('opacity="0.95"'),
+     "thick raised brows rendered as filled tapered shape");
+  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyes: "wink" }), 200) !== defaultSvg,
+     "wink eye renders (one eye closed)");
   /* 全パーツ×全選択肢の組み合わせでもSVGが壊れない（代表的な極端値） */
   for (const combo of [
     { faceShape: "wide", eyeGap: "2", eyeSize: "2", eyeY: "2", brows: "thick", browY: "2", glasses: "square", mouth: "tongue", mouthSize: "2", hair: "twin" },
@@ -470,9 +472,9 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
        "extreme avatar combo renders: " + JSON.stringify(combo));
   }
   /* クオリティアップ：輪郭・位置・角度・太さ・色合いの細かい調整。
-     既定値では従来の描画と完全一致し（非破壊）、各スライダーは見た目を変える */
-  ok(defaultSvg.length === 1584 && defaultSvg.includes('<ellipse cx="100" cy="95" rx="54" ry="58"'),
-     "default avatar drawing unchanged after quality upgrade");
+     保存データは壊れず（既定値補完）、造形は陰影・毛束・瞳の階調を持つ */
+  ok(defaultSvg.length === 5743 && defaultSvg.includes('<ellipse cx="100" cy="95" rx="54" ry="58"'),
+     "default avatar drawing has detailed shading/strands/iris");
   for (const part of AVATAR_PARTS.filter(part => part.slider)) {
     for (const v of ["-2", "2"]) {
       const av = defaultAvatar("かぞく"); av[part.key] = v;
