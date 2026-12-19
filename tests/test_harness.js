@@ -513,6 +513,14 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
       ok(moved !== base, "hair follows face shape " + hair + " " + shape);
     }
   }
+  /* つんつんは髪の土台が頭を覆う：中央の前髪の縁が通常の髪と同じ高さまで下り、
+     棘の谷の間から地肌が見えない（前髪が高すぎると冠のように浮く） */
+  {
+    const d = hairPathsOf(avatarSVG(Object.assign(defaultAvatar("かぞく"), { hair: "spiky" }), 200)).split("|")[0];
+    const pts = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+    const fringeY = Math.max(...pts.filter(p => p[0] > 80 && p[0] < 120).map(p => p[1]));
+    ok(fringeY > 75, "spiky hair base covers scalp, fringe low enough: " + fringeY);
+  }
   ok(toneColor("#ffd3a6", 0, 0, 0) === "#ffd3a6" && toneColor("#ffd3a6", .1, 0, 0) !== "#ffd3a6" &&
      toneColor("#1982c4", 0, .1, 0) !== "#1982c4", "toneColor keeps default, shifts light/sat");
   for (const combo of [
