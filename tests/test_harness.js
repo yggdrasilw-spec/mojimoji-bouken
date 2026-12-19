@@ -334,11 +334,11 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      squareSvg.includes('<rect x="104" y="78" width="40" height="36"'),
      "square glasses centered on eyes with bridge gap");
   /* Mii風拡充：要素タブ・目の種類/間隔/大きさ/高さ・眉毛など */
-  ok(AVATAR_TABS.length === 7 && AVATAR_PARTS.every(part => AVATAR_TABS.some(tab => tab.key === part.tab)),
+  ok(AVATAR_TABS.length === 8 && AVATAR_PARTS.every(part => AVATAR_TABS.some(tab => tab.key === part.tab)),
      "every avatar part belongs to exactly one element tab");
-  ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 11 &&
-     AVATAR_PARTS.find(part => part.key === "brows").options.length === 8,
-     "eye types=11, brow types=8");
+  ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 14 &&
+     AVATAR_PARTS.find(part => part.key === "brows").options.length === 12,
+     "eye types=14, brow types=12");
   /* 種類は左右矢印で切り替える：前後移動・端での循環・全種類へ到達できる */
   for (const part of AVATAR_PARTS.filter(part => !part.slider)) {
     let v = part.options[0].v;
@@ -353,14 +353,16 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
        "arrow stepping cycles through every type: " + part.key);
   }
   ok(stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", 1).v === "round" &&
-     stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", -1).v === "gyu",
+     stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", -1).v === "dot",
      "arrow stepping recovers from unknown saved type");
   /* 追加した種類：件数・sanitize通過・既定と違う見た目になること（末尾側に追加し旧順序は不変） */
   const optionCounts = Object.fromEntries(AVATAR_PARTS.filter(part => !part.slider)
     .map(part => [part.key, part.options.length]));
-  ok(JSON.stringify(optionCounts) === JSON.stringify({ skin: 4, faceShape: 3, cheeks: 4, hair: 13,
-       hairColor: 9, eyes: 11, brows: 8, nose: 4, mouth: 9, glasses: 5, glassesColor: 5,
-       accessory: 8, shirt: 9 }),
+  ok(JSON.stringify(optionCounts) === JSON.stringify({ skin: 8, faceShape: 3, cheeks: 4, cheekColor: 4,
+       hair: 18, hairColor: 12, hairFlip: 2, eyes: 14, eyeColor: 6, lashes: 3,
+       brows: 12, browColor: 5, nose: 8, mouth: 12, lipColor: 4,
+       faceDetail: 4, mole: 2, facialHair: 5, facialHairColor: 4, outlineColor: 4,
+       glasses: 8, glassesColor: 7, accessory: 12, shirt: 12, collar: 4, bgColor: 6 }),
      "option counts after adding types: " + JSON.stringify(optionCounts));
   const newOptions = { cheeks: ["freckles"], hair: ["curly", "twinbun", "buzz", "mohawk"],
     hairColor: ["#2e9e5b", "#9b5de5", "#f28c28"], eyes: ["star", "sleepy", "gyu"],
@@ -410,7 +412,17 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      "legacy avatar glasses unchanged");
   /* スライダー調整：旧5段階の保存値はそのまま、中間値も受け付け、範囲外は既定へ */
   const sliderKeys = AVATAR_PARTS.filter(part => part.slider).map(part => part.key);
-  ok(JSON.stringify(sliderKeys) === JSON.stringify(["eyeGap","eyeSize","eyeY","browY","mouthSize"]) &&
+  ok(JSON.stringify(sliderKeys) === JSON.stringify(["skinTone","skinWarm","faceWidth","faceLength",
+       "forehead","cheekBone","jawWidth","chin","earSize","earY","cheekSize","cheekY","cheekTone",
+       "hairTone","hairSat","hairSize","hairWidth","hairHeight","hairY","hairAngle","hairThick",
+       "eyeGap","eyeSize","eyeY","eyeStretch","eyeSquash","eyeAngle","eyeThick",
+       "browY","browGap","browLength","browAngle","browCurve","browThick",
+       "noseSize","noseWidth","noseY","noseAngle","noseThick",
+       "mouthSize","mouthWidth","mouthY","mouthAngle","mouthThick",
+       "moleX","moleY","moleSize","facialHairSize","facialHairY","lineWidth",
+       "glassesSize","glassesWidth","glassesY","glassesAngle","glassesThick","glassesTone",
+       "accessorySize","accessoryX","accessoryY","accessoryAngle","accessoryTone",
+       "shirtTone","shirtSat","bodyWidth","neckWidth","neckLength","bgTone"]) &&
      AVATAR_PARTS.filter(part => part.slider).every(part => part.min === -2 && part.max === 2 && part.step === 0.1 && part.minLabel && part.maxLabel),
      "adjustments are sliders -2..2 step 0.1 with end labels");
   ok(sanitizeAvatar({ eyeGap: "-2" }, "かぞく").eyeGap === "-2" &&
@@ -456,6 +468,42 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
     const svg = avatarSVG(Object.assign(defaultAvatar("かぞく"), combo), 200);
     ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !svg.includes("NaN") && !svg.includes("undefined"),
        "extreme avatar combo renders: " + JSON.stringify(combo));
+  }
+  /* クオリティアップ：輪郭・位置・角度・太さ・色合いの細かい調整。
+     既定値では従来の描画と完全一致し（非破壊）、各スライダーは見た目を変える */
+  ok(defaultSvg.length === 1584 && defaultSvg.includes('<ellipse cx="100" cy="95" rx="54" ry="58"'),
+     "default avatar drawing unchanged after quality upgrade");
+  for (const part of AVATAR_PARTS.filter(part => part.slider)) {
+    for (const v of ["-2", "2"]) {
+      const av = defaultAvatar("かぞく"); av[part.key] = v;
+      if (part.key.startsWith("mole")) av.mole = "on";
+      if (part.key.startsWith("facialHair")) av.facialHair = "full";
+      if (part.key.startsWith("glasses")) av.glasses = "round";
+      if (part.key.startsWith("accessory")) av.accessory = "star";
+      if (part.key === "hairSat") av.hairColor = "#ff8fa3";
+      const svg = avatarSVG(av, 200);
+      ok(svg !== defaultSvg && !svg.includes("NaN") && !svg.includes("undefined"),
+         "slider changes drawing " + part.key + "=" + v);
+    }
+  }
+  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { forehead: "2", jawWidth: "-2", chin: "2" }), 200)
+       .includes('<path d="M100 '), "contour sliders morph face outline to smooth path");
+  ok(toneColor("#ffd3a6", 0, 0, 0) === "#ffd3a6" && toneColor("#ffd3a6", .1, 0, 0) !== "#ffd3a6" &&
+     toneColor("#1982c4", 0, .1, 0) !== "#1982c4", "toneColor keeps default, shifts light/sat");
+  for (const combo of [
+    Object.fromEntries(AVATAR_PARTS.filter(part => part.slider).map(part => [part.key, "-2"])),
+    Object.fromEntries(AVATAR_PARTS.filter(part => part.slider).map(part => [part.key, "2"])),
+    { hair: "braid", hairFlip: "reverse", eyes: "almond", lashes: "long", brows: "arch",
+      nose: "wide", mouth: "lip", facialHair: "full", mole: "on", faceDetail: "laugh",
+      glasses: "browline", accessory: "beret", collar: "sailor", bgColor: "#26355d" },
+    { hair: "undercut", eyes: "sanpaku", brows: "straight", nose: "button", mouth: "pout",
+      facialHair: "goatee", glasses: "half", accessory: "headband", collar: "turtle" }
+  ]) {
+    const av = Object.assign(defaultAvatar("かぞく"),
+      { glasses: "round", accessory: "star", mole: "on", facialHair: "full" }, combo);
+    const svg = avatarSVG(av, 200);
+    ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !svg.includes("NaN") && !svg.includes("undefined"),
+       "all-slider extreme combo renders");
   }
   const tinyPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
   ok(sanitizePerson({ id: "x1", name: "はなこ", role: "mother", photo: tinyPhoto }).photo === tinyPhoto,
