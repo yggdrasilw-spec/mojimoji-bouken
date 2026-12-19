@@ -323,15 +323,15 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   }
   ok(sanitizeAvatar({ hair: "evil", skin: "red" }, "self").hair === defaultAvatar("self").hair,
      "avatar sanitize rejects unknown parts");
-  /* メガネはレンズ中心＝目の中心（76/124, 96）、ブリッジの隙間あり */
+  /* メガネはレンズ中心＝目の中心（74/126, 101：ベビースキーマで低め・広め）、ブリッジの隙間あり */
   const roundSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { glasses: "round" }), 200);
-  ok(roundSvg.includes('<circle cx="76" cy="96" r="18"/>') &&
-     roundSvg.includes('<circle cx="124" cy="96" r="18"/>') &&
-     roundSvg.includes('M94 91 Q100 86 106 91'),
+  ok(roundSvg.includes('<circle cx="74" cy="101" r="18"/>') &&
+     roundSvg.includes('<circle cx="126" cy="101" r="18"/>') &&
+     roundSvg.includes('M92 96 Q100 91 108 96'),
      "round glasses centered on eyes with bridge gap");
   const squareSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { glasses: "square" }), 200);
-  ok(squareSvg.includes('<rect x="56" y="78" width="40" height="36"') &&
-     squareSvg.includes('<rect x="104" y="78" width="40" height="36"'),
+  ok(squareSvg.includes('<rect x="54" y="83" width="40" height="36"') &&
+     squareSvg.includes('<rect x="106" y="83" width="40" height="36"'),
      "square glasses centered on eyes with bridge gap");
   /* Mii風拡充：要素タブ・目の種類/間隔/大きさ/高さ・眉毛など */
   ok(AVATAR_TABS.length === 8 && AVATAR_PARTS.every(part => AVATAR_TABS.some(tab => tab.key === part.tab)),
@@ -384,7 +384,7 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      "star eyes + heart glasses at narrow gap render");
   const sunNarrow = avatarSVG(Object.assign(defaultAvatar("かぞく"),
     { glasses: "sun", eyeGap: "-2" }), 200);
-  ok(sunNarrow.includes('M66 83 L98 83') && sunNarrow.includes('M102 83 L134 83'),
+  ok(sunNarrow.includes('M62 88 L98 88') && sunNarrow.includes('M102 88 L138 88'),
      "sunglasses shrink at narrow gap, bridge gap kept");
   for (const combo of [
     { hair: "curly", hairColor: "#2e9e5b", eyes: "star", brows: "komari", browY: "2",
@@ -408,7 +408,7 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      legacyAvatar.faceShape === "round" && legacyAvatar.cheeks === "normal" &&
      legacyAvatar.glassesColor === "#26355d" && legacyAvatar.mouthSize === "0",
      "legacy avatar gets defaults for new parts");
-  ok(avatarSVG(legacyAvatar, 200).includes('<circle cx="76" cy="96" r="18"/>'),
+  ok(avatarSVG(legacyAvatar, 200).includes('<circle cx="74" cy="101" r="18"/>'),
      "legacy avatar glasses unchanged");
   /* スライダー調整：旧5段階の保存値はそのまま、中間値も受け付け、範囲外は既定へ */
   const sliderKeys = AVATAR_PARTS.filter(part => part.slider).map(part => part.key);
@@ -439,20 +439,20 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      Math.abs(adjustScale([0.68,0.84,1,1.18,1.36], "0.5") - 1.09) < 1e-9,
      "adjust scale matches legacy steps and interpolates");
   const midSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "0.5", eyeY: "-0.5", eyeSize: "0.5", browY: "0.5", mouthSize: "-0.5", glasses: "round" }), 200);
-  ok(midSvg.includes('<circle cx="74.5" cy="94.5"') && !midSvg.includes("NaN"),
+  ok(midSvg.includes('<circle cx="72.5" cy="99.5"') && !midSvg.includes("NaN"),
      "in-between slider values render (eyes/glasses follow)");
   ok(sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").eyeGap === "0" &&
      sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").brows === "normal",
      "avatar sanitize rejects out-of-range adjustments");
   /* 目の間隔・高さ・大きさが描画に反映され、メガネも追随する */
   const narrowSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "-2", glasses: "round" }), 200);
-  ok(narrowSvg.includes('<ellipse cx="82" cy="95.5" rx="5.6" ry="6.8"') &&
-     narrowSvg.includes('<circle cx="82" cy="96" r="15"/>') &&
-     narrowSvg.includes('<circle cx="118" cy="96" r="15"/>'),
+  ok(narrowSvg.includes('<ellipse cx="80" cy="100.4" rx="6.4" ry="7.8"') &&
+     narrowSvg.includes('<circle cx="80" cy="101" r="17"/>') &&
+     narrowSvg.includes('<circle cx="120" cy="101" r="17"/>'),
      "narrow eye gap moves eyes and shrinks lenses (bridge gap kept)");
   const wideSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "2", eyeY: "-2", eyeSize: "2" }), 200);
-  ok(wideSvg.includes('<ellipse cx="70" cy="89.3" rx="7.6" ry="9.2"') &&
-     wideSvg.includes('<ellipse cx="130" cy="89.3" rx="7.6" ry="9.2"'),
+  ok(wideSvg.includes('<ellipse cx="68" cy="94.2" rx="8.8" ry="10.6"') &&
+     wideSvg.includes('<ellipse cx="132" cy="94.2" rx="8.8" ry="10.6"'),
      "wide/high/big eyes rendered at adjusted position and size");
   ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "none" }), 200).length < defaultSvg.length,
      "brows none removes brow paths");
@@ -474,7 +474,7 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   /* 造形は要素の重ね描きではなく形そのもので見せる：
      顔は額→頬→顎の輪郭曲線、目は白目＋虹彩＋瞳孔で上まぶたの縁と一体。
      描き込み（毛流れ・瞳の階調・肌の陰影）は引いてある */
-  ok(defaultSvg.length === 4115 && defaultSvg.includes('<path d="M100 39') &&
+  ok(defaultSvg.length === 4523 && defaultSvg.includes('<path d="M100 40') &&
      !defaultSvg.includes('rx="54" ry="58"'),
      "default avatar uses shaped contour, not ellipse + detail overlays");
   for (const part of AVATAR_PARTS.filter(part => part.slider)) {
