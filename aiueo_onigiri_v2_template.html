@@ -139,10 +139,15 @@
   #avatarParts { display:flex; flex-direction:column; gap:8px; margin-top:12px; background:#fff; border-radius:20px; padding:14px 16px; }
   .partRow { display:flex; align-items:center; gap:10px; min-height:52px; }
   .partLabel { width:104px; flex:none; font-size:19px; font-weight:900; color:#26355d; }
-  .partOpts { display:flex; gap:7px; flex-wrap:wrap; }
-  .partOpt { min-width:50px; min-height:50px; border:3px solid #d5dbe8; background:#fff; border-radius:16px; font-family:inherit; font-size:18px; font-weight:900; color:#26355d; cursor:pointer; padding:4px 12px; display:flex; align-items:center; justify-content:center; }
-  .partOpt.on { border-color:#ff595e; background:#fff0f0; box-shadow:0 0 0 3px rgba(255,89,94,.2); }
-  .partOpt .swatch { width:26px; height:26px; border-radius:50%; border:3px solid #26355d; display:block; }
+  /* 種類はボタン一覧にせず、左右矢印＋いまの種類名だけを見せてスッキリさせる */
+  .partCarousel { flex:1; display:flex; align-items:center; gap:10px; min-width:0; }
+  .partArrow { flex:none; width:56px; height:56px; border:3px solid #d5dbe8; background:#fff; border-radius:50%; font-family:inherit; font-size:30px; font-weight:900; line-height:1; color:#26355d; cursor:pointer; box-shadow:0 4px 0 rgba(38,53,93,.14); display:flex; align-items:center; justify-content:center; }
+  .partArrow:active { transform:scale(.94); }
+  .partArrow:focus-visible { outline:4px solid rgba(25,130,196,.45); outline-offset:2px; }
+  .partCurrent { flex:1; min-width:0; min-height:56px; border:3px solid #ff595e; background:#fff0f0; border-radius:18px; color:#26355d; display:flex; align-items:center; justify-content:center; gap:10px; padding:4px 14px; }
+  .partCurrentName { font-size:22px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .partCurrentCount { flex:none; font-size:16px; font-weight:900; color:#47608f; }
+  .partCurrent .swatch { flex:none; width:30px; height:30px; border-radius:50%; border:3px solid #26355d; display:block; }
   /* 調整スライダー：1年生でもつまみやすい大きなつまみ・太い溝。両端に意味の言葉 */
   .partSlider { flex:1; display:flex; align-items:center; gap:10px; min-width:0; }
   .partSliderEnd { flex:none; font-size:17px; font-weight:900; color:#47608f; }
@@ -920,7 +925,7 @@ function normalizeRole(raw) {
 const roleLabel = role => normalizeRole(role);
 /* 保存済みカテゴリーがどの選択肢に当たるか（当たらなければ自由記述） */
 const roleChoiceOf = role => ROLE_CHOICES.includes(normalizeRole(role)) ? normalizeRole(role) : ROLE_FREE_LABEL;
-/* 似顔絵パーツは要素（タブ）ごとに1つずつ選ぶ。一覧で全部並べない。
+/* 似顔絵パーツは要素（タブ）ごとに1つずつ選ぶ。種類は左右矢印で切り替え、一覧で全部並べない。
    調整項目（間隔・大きさ・高さ）はスライダーで、値は "-2"〜"2"（0.1刻み）。
    旧5段階ボタンの保存値 "-2"〜"2" はそのまま同じ位置・見た目になる（非破壊）。既定は "0"。
    旧データに無いキーは sanitizeAvatar で既定値になるため壊れない。 */
@@ -1004,6 +1009,14 @@ const AVATAR_PARTS = [
     { v: "#8ac926", label: "みどり" }, { v: "#ffb703", label: "きいろ" },
     { v: "#c39bd3", label: "むらさき" }, { v: "#ff8fa3", label: "ぴんく" } ] }
 ];
+/* 種類選択は左右矢印で1つずつ切り替える（端では反対側へ回る）。
+   保存値は従来どおり option の v そのものなので、旧データは壊れない。 */
+function stepAvatarOption(part, current, dir) {
+  const n = part.options.length;
+  const found = part.options.findIndex(o => o.v === current);
+  const i = found < 0 ? (dir < 0 ? 0 : -1) : found;
+  return part.options[((i + dir) % n + n) % n];
+}
 function defaultAvatar(role) {
   const base = { skin: "#ffd3a6", faceShape: "round", cheeks: "normal",
     hair: "short", hairColor: "#333333", eyes: "round",
@@ -1296,22 +1309,43 @@ function renderAvatarParts() {
       row.appendChild(label); row.appendChild(wrap); box.appendChild(row);
       continue;
     }
-    const opts = document.createElement("div"); opts.className = "partOpts";
-    for (const o of part.options) {
+    /* 種類は左右矢印で切り替え、いまの種類名だけを大きく見せる */
+    const carousel = document.createElement("div"); carousel.className = "partCarousel";
+    const found = part.options.findIndex(o => o.v === draftPerson.avatar[part.key]);
+    const current = part.options[found < 0 ? 0 : found];
+    const makeArrow = (dir, glyph, word) => {
       const b = document.createElement("button");
-      b.className = "partOpt" + (draftPerson.avatar[part.key] === o.v ? " on" : "");
-      b.title = o.label; b.setAttribute("aria-label", part.label + "：" + o.label);
-      b.setAttribute("aria-pressed", draftPerson.avatar[part.key] === o.v ? "true" : "false");
-      if (o.v.startsWith("#")) b.innerHTML = '<span class="swatch" style="background:' + o.v + '"></span>';
-      else b.textContent = o.label;
+      b.className = "partArrow"; b.textContent = glyph;
+      b.dataset.partArrow = part.key + ":" + dir;
+      b.setAttribute("aria-label", part.label + "を " + word + "の しゅるいに かえる");
       b.addEventListener("click", () => {
-        draftPerson.avatar[part.key] = o.v;
+        draftPerson.avatar[part.key] = stepAvatarOption(part, draftPerson.avatar[part.key], dir).v;
         if (draftPerson.photo) setNameMsg("写真を表示中です。似顔絵のパーツは保存されています。「写真を消して似顔絵に戻す」で確認できます。");
         renderNames(true);
+        const again = document.querySelector('[data-part-arrow="' + part.key + ":" + dir + '"]');
+        if (again) again.focus({ preventScroll: true });
       });
-      opts.appendChild(b);
+      return b;
+    };
+    const currentBox = document.createElement("div");
+    currentBox.className = "partCurrent";
+    currentBox.setAttribute("aria-live", "polite");
+    currentBox.setAttribute("aria-label", part.label + "：" + current.label);
+    if (current.v.startsWith("#")) {
+      const swatch = document.createElement("span");
+      swatch.className = "swatch"; swatch.style.background = current.v;
+      currentBox.appendChild(swatch);
     }
-    row.appendChild(label); row.appendChild(opts); box.appendChild(row);
+    const currentName = document.createElement("span");
+    currentName.className = "partCurrentName"; currentName.textContent = current.label;
+    const currentCount = document.createElement("span");
+    currentCount.className = "partCurrentCount";
+    currentCount.textContent = ((found < 0 ? 0 : found) + 1) + "／" + part.options.length;
+    currentBox.appendChild(currentName); currentBox.appendChild(currentCount);
+    carousel.appendChild(makeArrow(-1, "◀", "まえ"));
+    carousel.appendChild(currentBox);
+    carousel.appendChild(makeArrow(1, "▶", "つぎ"));
+    row.appendChild(label); row.appendChild(carousel); box.appendChild(row);
   }
 }
 function renderRoleOpts() {

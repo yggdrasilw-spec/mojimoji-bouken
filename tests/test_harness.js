@@ -339,6 +339,22 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 8 &&
      AVATAR_PARTS.find(part => part.key === "brows").options.length === 6,
      "eye types=8, brow types=6");
+  /* 種類は左右矢印で切り替える：前後移動・端での循環・全種類へ到達できる */
+  for (const part of AVATAR_PARTS.filter(part => !part.slider)) {
+    let v = part.options[0].v;
+    const seen = [v];
+    for (let i = 1; i < part.options.length; i++) {
+      v = stepAvatarOption(part, v, 1).v;
+      seen.push(v);
+    }
+    ok(new Set(seen).size === part.options.length &&
+       stepAvatarOption(part, v, 1).v === part.options[0].v &&
+       stepAvatarOption(part, part.options[0].v, -1).v === part.options[part.options.length - 1].v,
+       "arrow stepping cycles through every type: " + part.key);
+  }
+  ok(stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", 1).v === "round" &&
+     stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", -1).v === "heart",
+     "arrow stepping recovers from unknown saved type");
   /* 旧データ（新キーが無い似顔絵）は既定値で補われ、従来の見た目になる */
   const legacyAvatar = sanitizeAvatar({ skin: "#ffd3a6", hair: "bob", hairColor: "#333333",
     eyes: "round", mouth: "smile", glasses: "round", accessory: "flower", shirt: "#ff8fa3" }, "かぞく");
