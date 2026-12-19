@@ -1312,7 +1312,7 @@ function avatarSVG(avatar, size) {
   if (a.hair === "braid") hairBack = '<path d="M138 52 Q168 78 164 116 Q161 148 140 170 Q152 132 130 84 Q128 64 138 52Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M140 84 Q154 94 158 110 M138 112 Q150 122 152 138 M136 140 Q146 148 146 160" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".3"/>';
   if (a.hair === "pony") hairBack = '<path d="M144 42 Q184 58 180 116 Q176 148 154 162 Q166 104 138 60Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (["short", "bob", "long", "bun", "twin", "pony", "twinbun"].includes(a.hair))
-    hairFront = '<path d="M44 98 Q40 33 100 29 Q160 33 156 98 Q154 72 143 62 Q136 75 126 63 Q118 74 108 64 Q100 70 92 64 Q82 74 74 63 Q64 75 57 62 Q46 72 44 98Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+    hairFront = '<path d="M45 104 Q40 32 100 28 Q160 32 155 104 Q153 76 145 64 Q140 79 131 67 Q125 80 116 68 Q109 78 100 67 Q92 79 83 66 Q75 78 66 64 Q59 76 53 65 Q47 78 45 104Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "bun") hairFront = '<circle cx="100" cy="25" r="19" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
   if (a.hair === "pony") hairFront += '<circle cx="148" cy="48" r="9" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
   if (a.hair === "spiky") hairFront = '<path d="M47 82 L52 46 L67 61 L79 36 L93 56 L104 34 L115 56 L129 38 L139 60 L152 48 L153 82 Q147 59 129 59 Q117 51 100 56 Q83 51 71 59 Q53 59 47 82Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
@@ -1322,12 +1322,12 @@ function avatarSVG(avatar, size) {
   if (a.hair === "center") hairFront = '<path d="M44 100 Q40 33 100 29 Q160 33 156 100 Q154 66 131 54 Q112 47 100 60 Q88 47 69 54 Q46 66 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M100 35 Q100 46 100 57" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>';
   if (a.hair === "side") hairFront = '<path d="M44 100 Q40 33 102 29 Q160 31 156 98 Q153 58 120 54 Q82 56 62 72 Q49 82 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "wave") hairFront = '<path d="M44 100 Q39 40 70 32 Q80 19 97 29 Q111 17 126 30 Q160 33 156 100 Q153 70 140 66 Q133 77 122 67 Q112 78 101 68 Q90 78 79 67 Q68 77 60 66 Q47 70 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
-  if (a.hair === "braid") hairFront = '<path d="M44 98 Q40 33 100 29 Q160 33 156 98 Q154 72 142 63 Q136 74 126 64 Q118 75 108 65 Q100 73 92 65 Q82 75 74 64 Q64 74 58 63 Q46 72 44 98Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="143" cy="60" r="8" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
+  if (a.hair === "braid") hairFront = '<path d="M45 104 Q40 32 100 28 Q160 32 155 104 Q153 76 144 64 Q139 79 130 67 Q124 80 115 68 Q108 78 99 67 Q91 79 82 66 Q74 78 65 64 Q58 76 52 65 Q46 78 45 104Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="143" cy="60" r="8" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
   if (a.hair === "undercut") hairFront = '<path d="M50 66 Q54 34 100 33 Q148 34 151 62 Q138 44 112 46 Q76 48 58 60 Q52 63 50 66Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M48 78 Q52 62 64 56 L64 82 Q54 84 48 78Z M152 78 Q148 62 136 56 L136 82 Q146 84 152 78Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round" opacity=".55"/>';
   if (a.hair === "cap") hairFront = '<path d="M47 70 Q51 33 100 33 Q149 33 153 70 Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M37 72 Q100 60 163 72 Q163 83 100 82 Q37 83 37 72Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="32" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
   /* 前髪は描き込まず、形そのもので見せる。光は柔らかい帯を1本だけ */
   if (["short", "bob", "long", "bun", "twin", "pony", "twinbun", "braid", "center", "side", "wave", "undercut"].includes(a.hair)) hairFront +=
-    '<path d="M57 50 Q76 35 106 36 Q82 42 65 58 Q59 55 57 50Z" fill="' + hairLight + '" opacity=".3"/>';
+    '<path d="M55 52 Q74 34 108 35 Q82 41 64 60 Q57 57 55 52Z" fill="' + hairLight + '" opacity=".2"/>';
   if (["short", "spiky", "curly", "buzz", "undercut"].includes(a.hair)) hairFront +=
     '<path d="M48 68 Q52 66 54 72 L53 88 Q49 84 48 77Z M152 68 Q148 66 146 72 L147 88 Q151 84 152 77Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
   /* おかっぱ・ながい髪・ついんは耳を覆うので耳を描かない */
@@ -1336,7 +1336,8 @@ function avatarSVG(avatar, size) {
   const earCy = 102 + num("earY") * 3;
   const ears = ["bob", "long", "twin"].includes(a.hair) ? "" :
     '<ellipse cx="' + (100 - earDX) + '" cy="' + earCy + '" rx="' + r1(earR * .72) + '" ry="' + r1(earR) + '" fill="' + skinCol + '" stroke="' + ink + '" stroke-width="4"/>' +
-    '<ellipse cx="' + (100 + earDX) + '" cy="' + earCy + '" rx="' + r1(earR * .72) + '" ry="' + r1(earR) + '" fill="' + skinCol + '" stroke="' + ink + '" stroke-width="4"/>';
+    '<ellipse cx="' + (100 + earDX) + '" cy="' + earCy + '" rx="' + r1(earR * .72) + '" ry="' + r1(earR) + '" fill="' + skinCol + '" stroke="' + ink + '" stroke-width="4"/>' +
+    '<path d="M' + r1(100 - earDX + 1) + ' ' + r1(earCy - earR * .42) + ' Q' + r1(100 - earDX - earR * .34) + ' ' + earCy + ' ' + r1(100 - earDX + 1) + ' ' + r1(earCy + earR * .42) + ' M' + r1(100 + earDX - 1) + ' ' + r1(earCy - earR * .42) + ' Q' + r1(100 + earDX + earR * .34) + ' ' + earCy + ' ' + r1(100 + earDX - 1) + ' ' + r1(earCy + earR * .42) + '" stroke="#c98a5e" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/>';
   const eyeInk = a.eyeColor;
   const oneEye = (cx, side) => {
     const s = eyeS, cy = eyeY;
@@ -1344,8 +1345,12 @@ function avatarSVG(avatar, size) {
       Math.round(3 * s * adjustScale([0.5, 0.75, 1, 1.35, 1.75], a.eyeThick) * 10) / 10 + '"' : "";
     if (a.eyes === "smile") return '<path d="M' + r1(cx - 11 * s) + ' ' + r1(cy + 1) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 11 * s) + ' ' + r1(cy + 1) + '" stroke="' + eyeInk + '" stroke-width="' + r1(6 * s) + '" fill="none" stroke-linecap="round"/>';
     if (a.eyes === "wink" && side > 0) return '<path d="M' + r1(cx - 11 * s) + ' ' + r1(cy - 2) + ' Q' + cx + ' ' + r1(cy + 7 * s) + ' ' + r1(cx + 11 * s) + ' ' + r1(cy - 2) + '" stroke="' + eyeInk + '" stroke-width="' + r1(6 * s) + '" fill="none" stroke-linecap="round"/>';
-    if (a.eyes === "sparkle") return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(7 * s) + '" ry="' + r1(8.5 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>' +
-      '<circle cx="' + r1(cx + 2.4 * s) + '" cy="' + r1(cy - 3 * s) + '" r="' + r1(2.2 * s) + '" fill="#fff"/>';
+    if (a.eyes === "sparkle") return '<path d="M' + r1(cx - 10.5 * s) + ' ' + r1(cy + 1 * s) + ' Q' + cx + ' ' + r1(cy - 10.5 * s) + ' ' + r1(cx + 10.5 * s) + ' ' + r1(cy + 1 * s) + ' Q' + cx + ' ' + r1(cy + 9 * s) + ' ' + r1(cx - 10.5 * s) + ' ' + r1(cy + 1 * s) + 'Z" fill="#fff"/>' +
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(6.4 * s) + '" ry="' + r1(7.8 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>' +
+      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(3 * s) + '" ry="' + r1(4 * s) + '" fill="#141c2e"/>' +
+      '<circle cx="' + r1(cx + 2.4 * s) + '" cy="' + r1(cy - 3.6 * s) + '" r="' + r1(2.2 * s) + '" fill="#fff"/>' +
+      '<circle cx="' + r1(cx - 2.6 * s) + '" cy="' + r1(cy + 3 * s) + '" r="' + r1(1.2 * s) + '" fill="#fff" opacity=".9"/>' +
+      '<path d="M' + r1(cx - 11 * s) + ' ' + r1(cy + 1.5 * s) + ' Q' + cx + ' ' + r1(cy - 11.5 * s) + ' ' + r1(cx + 11 * s) + ' ' + r1(cy + .5 * s) + '" stroke="' + eyeInk + '" stroke-width="' + r1(3.8 * s) + '" fill="none" stroke-linecap="round"/>';
     if (a.eyes === "tare") return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(7.5 * s) + '" ry="' + r1(5.5 * s) + '" fill="' + eyeInk + '" transform="rotate(' + side * 20 + ' ' + cx + ' ' + cy + ')"/><circle cx="' + r1(cx + 2.4 * s) + '" cy="' + r1(cy - 1.8 * s) + '" r="' + r1(1.7 * s) + '" fill="#fff"/><path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 6 * s - side * 2) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - 6 * s + side * 2) + '" stroke="' + eyeInk + '" stroke-width="' + r1(3 * s) + '" fill="none" stroke-linecap="round" opacity=".65"/>';
     if (a.eyes === "tsuri") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + ' Q' + cx + ' ' + r1(cy - 8 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - side * 3 * s) + ' Q' + cx + ' ' + r1(cy + 5 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + 'Z" fill="' + eyeInk + '"' + eyeStroke + '/>';
     if (a.eyes === "jito") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + ' L' + r1(cx + 9 * s) + ' ' + r1(cy - 3 * s) + ' Q' + cx + ' ' + r1(cy + 10 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + 'Z" fill="' + eyeInk + '"' + eyeStroke + '/><path d="M' + r1(cx - 10 * s) + ' ' + r1(cy - 6 * s) + ' L' + r1(cx + 10 * s) + ' ' + r1(cy - 6 * s) + '" stroke="' + eyeInk + '" stroke-width="' + r1(3.5 * s) + '" stroke-linecap="round"/>';
@@ -1365,10 +1370,13 @@ function avatarSVG(avatar, size) {
       '<ellipse cx="' + cx + '" cy="' + r1(cy + 2.5 * s) + '" rx="' + r1(4.2 * s) + '" ry="' + r1(5 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>' +
       '<circle cx="' + r1(cx + 1.5 * s) + '" cy="' + r1(cy + .6 * s) + '" r="' + r1(1.4 * s) + '" fill="#fff"/>';
     if (a.eyes === "dot") return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1(3.4 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>';
-    /* まる：単色の縦楕円＋小さな光1点。描き込まない */
-    return '<path d="M' + r1(cx - 7.5 * s) + ' ' + r1(cy - 4.5 * s) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 7.5 * s) + ' ' + r1(cy - 4.5 * s) + '" stroke="' + eyeInk + '" stroke-width="' + r1(3 * s) + '" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(5.4 * s) + '" ry="' + r1(7 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>' +
-      '<circle cx="' + r1(cx + 1.8 * s) + '" cy="' + r1(cy - 2.6 * s) + '" r="' + r1(1.7 * s) + '" fill="#fff"/>';
+    /* まる：白目の中に虹彩と瞳孔。上まぶたの縁が目の形を決める */
+    return '<path d="M' + r1(cx - 10 * s) + ' ' + r1(cy + 1 * s) + ' Q' + r1(cx - 6 * s) + ' ' + r1(cy - 8.5 * s) + ' ' + cx + ' ' + r1(cy - 8.5 * s) + ' Q' + r1(cx + 6 * s) + ' ' + r1(cy - 8.5 * s) + ' ' + r1(cx + 10 * s) + ' ' + r1(cy + 1 * s) + ' Q' + r1(cx + 6 * s) + ' ' + r1(cy + 7.5 * s) + ' ' + cx + ' ' + r1(cy + 7.5 * s) + ' Q' + r1(cx - 6 * s) + ' ' + r1(cy + 7.5 * s) + ' ' + r1(cx - 10 * s) + ' ' + r1(cy + 1 * s) + 'Z" fill="#fff"/>' +
+      '<ellipse cx="' + cx + '" cy="' + r1(cy - .5 * s) + '" rx="' + r1(5.6 * s) + '" ry="' + r1(6.8 * s) + '" fill="' + eyeInk + '"' + eyeStroke + '/>' +
+      '<ellipse cx="' + cx + '" cy="' + r1(cy - .5 * s) + '" rx="' + r1(2.7 * s) + '" ry="' + r1(3.6 * s) + '" fill="#141c2e"/>' +
+      '<circle cx="' + r1(cx + 2 * s) + '" cy="' + r1(cy - 3.2 * s) + '" r="' + r1(1.8 * s) + '" fill="#fff"/>' +
+      '<circle cx="' + r1(cx - 2.2 * s) + '" cy="' + r1(cy + 2.6 * s) + '" r="' + r1(1 * s) + '" fill="#fff" opacity=".85"/>' +
+      '<path d="M' + r1(cx - 10.5 * s) + ' ' + r1(cy + 1.5 * s) + ' Q' + r1(cx - 6 * s) + ' ' + r1(cy - 12 * s) + ' ' + cx + ' ' + r1(cy - 12 * s) + ' Q' + r1(cx + 6.5 * s) + ' ' + r1(cy - 12 * s) + ' ' + r1(cx + 10.5 * s) + ' ' + r1(cy + .5 * s) + '" stroke="' + eyeInk + '" stroke-width="' + r1(3.6 * s) + '" fill="none" stroke-linecap="round"/>';
   };
   const lashes = a.lashes === "none" ? "" : (() => {
     const len = a.lashes === "long" ? 6.5 : 4.5, s = eyeS;
@@ -1394,7 +1402,7 @@ function avatarSVG(avatar, size) {
       adjustScale([0.5, 0.75, 1, 1.35, 1.75], a.browThick) * 10) / 10;
     const bo = a.brows === "thick" ? .95 : a.brows === "thin" ? .6 : .85;
     const oneBrow = (cx, side) => {
-      let outerY = by + 1.5, innerY = by + .5, ctrlY = by - .5;
+      let outerY = by + 2.5, innerY = by + 1.5, ctrlY = by - 3.5;
       if (a.brows === "up") { outerY = by - 5; innerY = by + 4; ctrlY = by - 3; }
       if (a.brows === "down") { outerY = by + 5; innerY = by - 3; ctrlY = by - 1; }
       if (a.brows === "komari") { outerY = by + 7; innerY = by - 6; ctrlY = by + 1; }
@@ -1407,17 +1415,18 @@ function avatarSVG(avatar, size) {
       outerY += -num("browAngle") * 3; innerY += num("browAngle") * 3;
       ctrlY -= num("browCurve") * 3;
       const x1 = bcx + side * halfLen, x2 = bcx - side * halfLen;
-      const th = bw / 2;
+      const th = bw * .62;
       const shape = '<path d="M' + r1(x1) + ' ' + r1(outerY) +
-        ' Q' + r1(bcx) + ' ' + r1(ctrlY - th) + ' ' + r1(x2) + ' ' + r1(innerY - th * .7) +
-        ' Q' + r1(bcx) + ' ' + r1(ctrlY + th * 1.15) + ' ' + r1(x1) + ' ' + r1(outerY) + 'Z" fill="' + a.browColor + '" opacity="' + bo + '"/>';
+        ' Q' + r1(bcx) + ' ' + r1(ctrlY - th * .55) + ' ' + r1(x2) + ' ' + r1(innerY - th * .35) +
+        ' L' + r1(x2) + ' ' + r1(innerY + th * .45) +
+        ' Q' + r1(bcx) + ' ' + r1(ctrlY + th * .75) + ' ' + r1(x1) + ' ' + r1(outerY + 1) + 'Z" fill="' + a.browColor + '" opacity="' + bo + '"/>';
       return shape;
     };
     brows = oneBrow(eyeLX, -1) + oneBrow(eyeRX, 1);
   }
   let nose = "";
   const noseDy = Number(a.eyeY) * 1.2;
-  if (a.nose === "normal") nose = '<path d="M101 ' + r1(104 + noseDy) + ' Q97.5 ' + r1(110 + noseDy) + ' 100 ' + r1(112.5 + noseDy) + ' Q103 ' + r1(113.5 + noseDy) + ' 105 ' + r1(111.5 + noseDy) + '" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".45"/>';
+  if (a.nose === "normal") nose = '<path d="M101.5 ' + r1(101 + noseDy) + ' Q98 ' + r1(108 + noseDy) + ' 99.5 ' + r1(111.5 + noseDy) + ' Q102 ' + r1(114 + noseDy) + ' 105.5 ' + r1(112 + noseDy) + '" stroke="#c98a5e" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"/>';
   else if (a.nose === "round") nose = '<circle cx="100" cy="' + r1(110 + noseDy) + '" r="4.5" fill="none" stroke="' + ink + '" stroke-width="3.5" opacity=".5"/>';
   else if (a.nose === "point") nose = '<path d="M100 ' + r1(102 + noseDy) + ' L107 ' + r1(112 + noseDy) + ' Q100 ' + r1(116 + noseDy) + ' 94 ' + r1(112 + noseDy) + '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>';
   else if (a.nose === "wide") nose = '<path d="M93 ' + r1(111 + noseDy) + ' Q97 ' + r1(107 + noseDy) + ' 100 ' + r1(111 + noseDy) + ' Q103 ' + r1(107 + noseDy) + ' 107 ' + r1(111 + noseDy) + '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>';
@@ -1446,7 +1455,8 @@ function avatarSVG(avatar, size) {
   else if (a.mouth === "lip") mouth = '<path d="M84 124 Q93 115 100 122 Q107 115 116 124 Q108 136 100 136 Q92 136 84 124Z" fill="#ff8fa3" stroke="' + lipInk + '" stroke-width="4" stroke-linejoin="round"/><path d="M86 124 Q100 129 114 124" stroke="' + lipInk + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
   else if (a.mouth === "smirk") mouth = '<path d="M85 127 Q104 130 116 119" stroke="' + lipInk + '" stroke-width="5.5" fill="none" stroke-linecap="round"/>';
   else if (a.mouth === "pout") mouth = '<ellipse cx="100" cy="126" rx="9" ry="7" fill="#ff8fa3" stroke="' + lipInk + '" stroke-width="4"/><path d="M94 126 Q100 129 106 126" stroke="' + lipInk + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-  else mouth = '<path d="M86 121 Q100 132 114 121" stroke="' + lipInk + '" stroke-width="5.2" fill="none" stroke-linecap="round"/>';
+  else mouth = '<path d="M85 120 Q93 126 100 126.5 Q107 126 115 120 Q108 130.5 100 131 Q92 130.5 85 120Z" fill="#e56b84" opacity=".55"/>' +
+    '<path d="M85 120 Q93 127 100 127.5 Q107 127 115 120" stroke="' + lipInk + '" stroke-width="4.6" fill="none" stroke-linecap="round"/>';
   const mouthS = adjustScale([0.72, 0.88, 1, 1.16, 1.34], a.mouthSize);
   const mouthSX = mouthS * adjustScale([0.62, 0.82, 1, 1.22, 1.45], a.mouthWidth);
   mouth = scaleStrokeWidths(mouth, adjustScale([0.5, 0.75, 1, 1.35, 1.75], a.mouthThick));
@@ -1544,7 +1554,7 @@ function avatarSVG(avatar, size) {
       accessory = '<g transform="translate(' + r1(accCx + num("accessoryX") * 7) + ' ' + r1(accCy + num("accessoryY") * 7) +
         ') rotate(' + r1(num("accessoryAngle") * 8) + ') scale(' + r1(accS * 100) / 100 + ') translate(' + (-accCx) + ' ' + (-accCy) + ')">' + accessory + '</g>';
   }
-  const cheekDX = faceRx - 13;
+  const cheekDX = faceRx - 17;
   const freckles = [[-13, 113], [-6, 118], [1, 112], [7, 117], [-9, 108], [4, 107]]
     .flatMap(q => [100 - cheekDX + 13 + q[0], 100 + cheekDX - 13 - q[0]].map(x =>
       '<circle cx="' + x + '" cy="' + q[1] + '" r="2" fill="#b97a56" opacity=".65"/>')).join("") +
@@ -1573,7 +1583,7 @@ function avatarSVG(avatar, size) {
   if (a.facialHair !== "none") {
     const fhCol = a.facialHairColor === "auto" ? hairCol : a.facialHairColor;
     const fhS = adjustScale([0.62, 0.82, 1, 1.24, 1.5], a.facialHairSize);
-    const mustache = '<path d="M100 115 Q91 108 80 112 Q77 119 86 120 Q95 121 100 117 Q105 121 114 120 Q123 119 120 112 Q109 108 100 115Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+    const mustache = '<path d="M100 114 Q92 108 82 111 Q80 117 88 118 Q95 118.5 100 116 Q105 118.5 112 118 Q120 117 118 111 Q108 108 100 114Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
     const beard = '<path d="M' + r1(100 - faceRx + 7) + ' 104 Q' + r1(100 - faceRx + 10) + ' ' + r1(faceCy + faceRy - 4) + ' 100 ' + r1(faceCy + faceRy + 3) +
       ' Q' + r1(100 + faceRx - 10) + ' ' + r1(faceCy + faceRy - 4) + ' ' + r1(100 + faceRx - 7) + ' 104 Q' + r1(100 + faceRx - 18) + ' 130 100 134 Q' +
       r1(100 - faceRx + 18) + ' 130 ' + r1(100 - faceRx + 7) + ' 104Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round" opacity=".94"/>';
@@ -1596,8 +1606,8 @@ function avatarSVG(avatar, size) {
       let x = Math.cos(th) * faceRx, y = Math.sin(th) * faceRy;
       const t = y / faceRy;
       let m = 1 - .055 * smooth(-t, .25, .9)
-        + .018 * Math.exp(-Math.pow((t - .22) / .36, 2))
-        - .1 * smooth(t, .42, .95)
+        + .026 * Math.exp(-Math.pow((t - .22) / .36, 2))
+        - .13 * smooth(t, .42, .95)
         + num("forehead") * .05 * smooth(-t, .15, .85)
         + num("cheekBone") * .055 * Math.exp(-Math.pow((t - .05) / .34, 2))
         + num("jawWidth") * .075 * smooth(t, .3, .9)
@@ -1643,7 +1653,9 @@ function avatarSVG(avatar, size) {
     : a.collar === "sailor"
     ? '<path d="M72 152 L100 178 L128 152 L117 149 L100 164 L83 149Z" fill="#fff" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>'
     : '<path d="M82 153 Q100 162 118 153 L118 161 Q100 170 82 161Z" fill="' + shirtDark + '" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
-  const bodySVG = '<path d="M26 200 C30 172 52 157 82 153 Q100 161 118 153 C148 157 170 172 174 200Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' + collarSVG;
+  const bodySVG = '<path d="M26 200 C30 172 52 157 82 153 Q100 161 118 153 C148 157 170 172 174 200Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M128 156 C150 162 166 178 171 200 L140 200 C142 182 138 168 128 156Z" fill="' + shirtDark + '" opacity=".22"/>' +
+ collarSVG;
   const svg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" role="img" aria-label="にがおえ">' +
     '<circle cx="100" cy="100" r="96" fill="' + bgCol + '"/>' +
     '<circle cx="100" cy="100" r="96" fill="none" stroke="' + bgDark + '" stroke-width="3" opacity=".35"/>' +
