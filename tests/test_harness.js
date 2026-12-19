@@ -333,6 +333,50 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(squareSvg.includes('<rect x="56" y="78" width="40" height="36"') &&
      squareSvg.includes('<rect x="104" y="78" width="40" height="36"'),
      "square glasses centered on eyes with bridge gap");
+  /* Mii風拡充：要素タブ・目の種類/間隔/大きさ/高さ・眉毛など */
+  ok(AVATAR_TABS.length === 7 && AVATAR_PARTS.every(part => AVATAR_TABS.some(tab => tab.key === part.tab)),
+     "every avatar part belongs to exactly one element tab");
+  ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 8 &&
+     AVATAR_PARTS.find(part => part.key === "brows").options.length === 6,
+     "eye types=8, brow types=6");
+  /* 旧データ（新キーが無い似顔絵）は既定値で補われ、従来の見た目になる */
+  const legacyAvatar = sanitizeAvatar({ skin: "#ffd3a6", hair: "bob", hairColor: "#333333",
+    eyes: "round", mouth: "smile", glasses: "round", accessory: "flower", shirt: "#ff8fa3" }, "かぞく");
+  ok(legacyAvatar.eyeGap === "0" && legacyAvatar.eyeSize === "0" && legacyAvatar.eyeY === "0" &&
+     legacyAvatar.brows === "normal" && legacyAvatar.browY === "0" && legacyAvatar.nose === "normal" &&
+     legacyAvatar.faceShape === "round" && legacyAvatar.cheeks === "normal" &&
+     legacyAvatar.glassesColor === "#26355d" && legacyAvatar.mouthSize === "0",
+     "legacy avatar gets defaults for new parts");
+  ok(avatarSVG(legacyAvatar, 200).includes('<circle cx="76" cy="96" r="18"/>'),
+     "legacy avatar glasses unchanged");
+  ok(sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").eyeGap === "0" &&
+     sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").brows === "normal",
+     "avatar sanitize rejects out-of-range adjustments");
+  /* 目の間隔・高さ・大きさが描画に反映され、メガネも追随する */
+  const narrowSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "-2", glasses: "round" }), 200);
+  ok(narrowSvg.includes('<circle cx="82" cy="96" r="6.5"') &&
+     narrowSvg.includes('<circle cx="82" cy="96" r="15"/>') &&
+     narrowSvg.includes('<circle cx="118" cy="96" r="15"/>'),
+     "narrow eye gap moves eyes and shrinks lenses (bridge gap kept)");
+  const wideSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "2", eyeY: "-2", eyeSize: "2" }), 200);
+  ok(wideSvg.includes('<circle cx="70" cy="90" r="8.8"') &&
+     wideSvg.includes('<circle cx="130" cy="90" r="8.8"'),
+     "wide/high/big eyes rendered at adjusted position and size");
+  ok(!avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "none" }), 200).includes('opacity="0.6"'),
+     "brows none removes brow paths");
+  ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "thick", browY: "-2" }), 200).includes('stroke-width="7"'),
+     "thick raised brows rendered");
+  /* 全パーツ×全選択肢の組み合わせでもSVGが壊れない（代表的な極端値） */
+  for (const combo of [
+    { faceShape: "wide", eyeGap: "2", eyeSize: "2", eyeY: "2", brows: "thick", browY: "2", glasses: "square", mouth: "tongue", mouthSize: "2", hair: "twin" },
+    { faceShape: "slim", eyeGap: "-2", eyeSize: "-2", eyeY: "-2", brows: "down", browY: "-2", glasses: "round", mouth: "grin", mouthSize: "-2", hair: "pony" },
+    { eyes: "heart", hair: "spiky", nose: "point", cheeks: "strong" },
+    { eyes: "jito", brows: "up", nose: "none", cheeks: "none", mouth: "flat" }
+  ]) {
+    const svg = avatarSVG(Object.assign(defaultAvatar("かぞく"), combo), 200);
+    ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !svg.includes("NaN") && !svg.includes("undefined"),
+       "extreme avatar combo renders: " + JSON.stringify(combo));
+  }
   const tinyPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
   ok(sanitizePerson({ id: "x1", name: "はなこ", role: "mother", photo: tinyPhoto }).photo === tinyPhoto,
      "photo dataURL accepted");

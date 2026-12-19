@@ -93,7 +93,15 @@
   #deleteAllNamesBtn { margin-top:9px; background:none; border:none; font-size:16px; font-weight:800; color:#b04a50; cursor:pointer; font-family:inherit; padding:5px; }
   #nameEditor { flex:1; background:rgba(255,255,255,.88); border-radius:22px; padding:12px 16px; overflow-y:auto; }
   .editorTop { display:flex; gap:18px; align-items:center; }
-  #avatarPreview { width:132px; height:132px; border-radius:24px; background:#e8f7ff; overflow:hidden; flex:none; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 3px #fff; }
+  /* 似顔絵づくり：プレビュー（主役）を大きく常時見せ、要素タブで1つずつ選ぶ */
+  #avatarStudio { display:flex; gap:18px; margin-top:12px; align-items:flex-start; }
+  #avatarPreviewWrap { position:sticky; top:0; flex:none; text-align:center; }
+  #avatarPreview { width:184px; height:184px; border-radius:28px; background:#e8f7ff; overflow:hidden; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 3px #fff, 0 5px 0 rgba(38,53,93,.12); }
+  .avatarPreviewNote { font-size:17px; font-weight:900; color:#47608f; margin-top:6px; }
+  #avatarMaker { flex:1; min-width:0; }
+  #avatarTabs { display:flex; gap:7px; flex-wrap:wrap; position:sticky; top:0; z-index:5; background:#fff; box-shadow:0 3px 0 rgba(38,53,93,.10); padding:6px 0; border-radius:14px; }
+  .avatarTab { min-height:50px; border:3px solid #d5dbe8; background:#fff; border-radius:999px; font-family:inherit; font-size:21px; font-weight:900; color:#26355d; cursor:pointer; padding:6px 20px; }
+  .avatarTab.on { border-color:#ff595e; background:#ff595e; color:#fff; box-shadow:0 4px 0 #c73e42; }
   #avatarPreview img { width:100%; height:100%; object-fit:cover; }
   .editorFields { flex:1; display:flex; flex-direction:column; gap:5px; }
   .editorFields label { font-size:19px; font-weight:900; color:#26355d; display:flex; align-items:center; gap:10px; }
@@ -109,6 +117,7 @@
   #personRoleFree { display:none; }
   #personRoleFree.on { display:flex; }
   .editorFields input[type="checkbox"] { width:28px; height:28px; accent-color:#8ac926; }
+  .fieldRow { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
   .photoRow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .photoBtn { display:inline-flex; align-items:center; background:#1982c4; color:#fff; border-radius:999px; font-size:18px; font-weight:900; padding:7px 16px; cursor:pointer; box-shadow:0 4px 0 #125e8f; }
   /* 写真の切り取り位置調整（顔が端にある写真でも入れられるよう、ドラッグ＋拡大） */
@@ -127,11 +136,11 @@
   .smallBtn.danger { background:#ffe3e5; color:#b04a50; }
   #nameMsg { min-height:18px; font-size:17px; font-weight:900; color:#b04a50; }
   #nameMsg.ok { color:#4d8f1f; }
-  #avatarParts { display:grid; grid-template-columns:1fr 1fr; gap:4px 16px; margin-top:4px; }
-  .partRow { display:flex; align-items:center; gap:6px; min-height:40px; }
-  .partLabel { width:68px; flex:none; font-size:17px; font-weight:900; color:#26355d; }
-  .partOpts { display:flex; gap:6px; flex-wrap:wrap; }
-  .partOpt { min-width:40px; min-height:40px; border:3px solid #d5dbe8; background:#fff; border-radius:14px; font-family:inherit; font-size:16px; font-weight:900; color:#26355d; cursor:pointer; padding:3px 7px; display:flex; align-items:center; justify-content:center; }
+  #avatarParts { display:flex; flex-direction:column; gap:8px; margin-top:12px; background:#fff; border-radius:20px; padding:14px 16px; }
+  .partRow { display:flex; align-items:center; gap:10px; min-height:52px; }
+  .partLabel { width:104px; flex:none; font-size:19px; font-weight:900; color:#26355d; }
+  .partOpts { display:flex; gap:7px; flex-wrap:wrap; }
+  .partOpt { min-width:50px; min-height:50px; border:3px solid #d5dbe8; background:#fff; border-radius:16px; font-family:inherit; font-size:18px; font-weight:900; color:#26355d; cursor:pointer; padding:4px 12px; display:flex; align-items:center; justify-content:center; }
   .partOpt.on { border-color:#ff595e; background:#fff0f0; box-shadow:0 0 0 3px rgba(255,89,94,.2); }
   .partOpt .swatch { width:26px; height:26px; border-radius:50%; border:3px solid #26355d; display:block; }
   .editorActions { display:flex; gap:14px; align-items:center; margin-top:8px; position:sticky; bottom:0; background:rgba(255,255,255,.96); padding:9px 0 2px; border-radius:14px; }
@@ -307,7 +316,11 @@
   #stage.portrait #nameEditor { flex:none; overflow:visible; }
   #stage.portrait .editorTop { flex-direction:column; }
   #stage.portrait .editorFields { width:100%; }
-  #stage.portrait #avatarParts { grid-template-columns:1fr; }
+  #stage.portrait #avatarStudio { flex-direction:column; align-items:center; }
+  #stage.portrait #avatarPreviewWrap { position:static; }
+  #stage.portrait #avatarMaker { width:100%; }
+  #stage.portrait #avatarTabs { justify-content:center; }
+  #stage.portrait .partLabel { width:92px; }
   #stage.portrait .personIntroCard { width:196px; }
   #stage.portrait #picAvatar { width:400px; height:262px; }
   #stage.portrait .confetti { animation-name:fallP; }
@@ -429,16 +442,17 @@
       <div id="nameEditor">
         <h3 id="editorTitle">あたらしい 人</h3>
         <div class="editorTop">
-          <div id="avatarPreview"></div>
           <div class="editorFields">
             <div class="roleRow"><span class="roleLabel">かてごりー</span><span class="roleOpts" id="roleOpts"></span></div>
             <label id="personRoleFree">じゆうに かく <input id="personRole" type="text" maxlength="12" autocomplete="off" placeholder="れい：おとうさん"></label>
             <label>なまえ <input id="personName" type="text" maxlength="8" autocomplete="off" placeholder="ひらがなで（れい：はなこ）"></label>
+            <div class="fieldRow">
             <label class="checkLabel"><input id="personEnabled" type="checkbox" checked> なまえの問題に出す</label>
             <div class="photoRow">
               <label class="photoBtn" for="personPhoto">📷 端末の写真を使う</label>
               <input id="personPhoto" type="file" accept="image/*" style="display:none">
               <button id="deletePhotoBtn" class="smallBtn" style="display:none">写真を消して似顔絵に戻す</button>
+            </div>
             </div>
             <div id="nameMsg" aria-live="polite"></div>
           </div>
@@ -458,7 +472,16 @@
             </div>
           </div>
         </div>
-        <div id="avatarParts"></div>
+        <div id="avatarStudio">
+          <div id="avatarPreviewWrap">
+            <div id="avatarPreview"></div>
+            <div class="avatarPreviewNote">いまの すがた</div>
+          </div>
+          <div id="avatarMaker">
+            <div id="avatarTabs" role="tablist" aria-label="にがおえの ぶぶん"></div>
+            <div id="avatarParts"></div>
+          </div>
+        </div>
         <div class="editorActions">
           <button id="savePersonBtn" class="bigbtn">ほぞんする</button>
           <button id="deletePersonBtn" class="smallBtn danger" style="display:none">この人を消す</button>
@@ -886,37 +909,77 @@ function normalizeRole(raw) {
 const roleLabel = role => normalizeRole(role);
 /* 保存済みカテゴリーがどの選択肢に当たるか（当たらなければ自由記述） */
 const roleChoiceOf = role => ROLE_CHOICES.includes(normalizeRole(role)) ? normalizeRole(role) : ROLE_FREE_LABEL;
+/* 似顔絵パーツは要素（タブ）ごとに1つずつ選ぶ。一覧で全部並べない。
+   調整項目（間隔・大きさ・高さ）は5段階のボタンで、既定は "0"（従来の見た目）。
+   旧データに無いキーは sanitizeAvatar で既定値になるため壊れない。 */
+const AVATAR_TABS = [
+  { key: "face", label: "かお" }, { key: "hair", label: "かみ" },
+  { key: "eyes", label: "め" }, { key: "brows", label: "まゆげ" },
+  { key: "noseMouth", label: "はな・くち" }, { key: "goods", label: "めがね・かざり" },
+  { key: "shirt", label: "ふく" }
+];
+const step5 = labels => ["-2", "-1", "0", "1", "2"].map((v, i) => ({ v, label: labels[i] }));
 const AVATAR_PARTS = [
-  { key: "skin", label: "はだ", options: [
+  { key: "skin", tab: "face", label: "はだ", options: [
     { v: "#ffe3c2", label: "うすい" }, { v: "#ffd3a6", label: "ふつう" },
     { v: "#e8a97e", label: "こんがり" }, { v: "#b97a56", label: "こげちゃ" } ] },
-  { key: "hair", label: "かみがた", options: [
+  { key: "faceShape", tab: "face", label: "かたち", options: [
+    { v: "round", label: "まる" }, { v: "slim", label: "ほそながい" },
+    { v: "wide", label: "ひろい" } ] },
+  { key: "cheeks", tab: "face", label: "ほっぺ", options: [
+    { v: "none", label: "なし" }, { v: "normal", label: "ふつう" },
+    { v: "strong", label: "こい" } ] },
+  { key: "hair", tab: "hair", label: "かみがた", options: [
     { v: "short", label: "みじかい" }, { v: "bob", label: "おかっぱ" },
     { v: "long", label: "ながい" }, { v: "bun", label: "おだんご" },
-    { v: "cap", label: "ぼうし" }, { v: "none", label: "なし" } ] },
-  { key: "hairColor", label: "かみの色", options: [
+    { v: "twin", label: "ついん" }, { v: "pony", label: "ぽにー" },
+    { v: "spiky", label: "つんつん" }, { v: "cap", label: "ぼうし" },
+    { v: "none", label: "なし" } ] },
+  { key: "hairColor", tab: "hair", label: "かみの色", options: [
     { v: "#333333", label: "くろ" }, { v: "#6b4226", label: "ちゃ" },
     { v: "#c98a3d", label: "あかるいちゃ" }, { v: "#b8b8b8", label: "しらが" },
     { v: "#ff8fa3", label: "ぴんく" }, { v: "#1982c4", label: "あお" } ] },
-  { key: "eyes", label: "め", options: [
+  { key: "eyes", tab: "eyes", label: "め", options: [
     { v: "round", label: "まる" }, { v: "smile", label: "にっこり" },
-    { v: "wink", label: "ウインク" }, { v: "sparkle", label: "キラキラ" } ] },
-  { key: "mouth", label: "くち", options: [
+    { v: "wink", label: "ウインク" }, { v: "sparkle", label: "キラキラ" },
+    { v: "tare", label: "たれめ" }, { v: "tsuri", label: "つりめ" },
+    { v: "jito", label: "じとめ" }, { v: "heart", label: "はーと" } ] },
+  { key: "eyeGap", tab: "eyes", label: "あいだ", options: step5(["とてもちかい", "ちかい", "ふつう", "とおい", "とてもとおい"]) },
+  { key: "eyeSize", tab: "eyes", label: "おおきさ", options: step5(["とてもちいさい", "ちいさい", "ふつう", "おおきい", "とてもおおきい"]) },
+  { key: "eyeY", tab: "eyes", label: "たかさ", options: step5(["とてもうえ", "うえ", "ふつう", "した", "とてもした"]) },
+  { key: "brows", tab: "brows", label: "まゆげ", options: [
+    { v: "normal", label: "ふつう" }, { v: "up", label: "あがり" },
+    { v: "down", label: "さがり" }, { v: "thick", label: "ふとい" },
+    { v: "thin", label: "うすい" }, { v: "none", label: "なし" } ] },
+  { key: "browY", tab: "brows", label: "たかさ", options: step5(["とてもうえ", "うえ", "ふつう", "した", "とてもした"]) },
+  { key: "nose", tab: "noseMouth", label: "はな", options: [
+    { v: "normal", label: "ふつう" }, { v: "round", label: "まるい" },
+    { v: "point", label: "とがった" }, { v: "none", label: "なし" } ] },
+  { key: "mouth", tab: "noseMouth", label: "くち", options: [
     { v: "smile", label: "にっこり" }, { v: "open", label: "あーん" },
-    { v: "small", label: "ちいさい" }, { v: "grin", label: "にやり" } ] },
-  { key: "glasses", label: "めがね", options: [
+    { v: "small", label: "ちいさい" }, { v: "grin", label: "にやり" },
+    { v: "tongue", label: "ぺろり" }, { v: "flat", label: "まっすぐ" } ] },
+  { key: "mouthSize", tab: "noseMouth", label: "おおきさ", options: step5(["とてもちいさい", "ちいさい", "ふつう", "おおきい", "とてもおおきい"]) },
+  { key: "glasses", tab: "goods", label: "めがね", options: [
     { v: "none", label: "なし" }, { v: "round", label: "まる" }, { v: "square", label: "しかく" } ] },
-  { key: "accessory", label: "かざり", options: [
+  { key: "glassesColor", tab: "goods", label: "めがねの色", options: [
+    { v: "#26355d", label: "くろ" }, { v: "#ff595e", label: "あか" },
+    { v: "#1982c4", label: "あお" }, { v: "#5f9420", label: "みどり" },
+    { v: "#9b5de5", label: "むらさき" } ] },
+  { key: "accessory", tab: "goods", label: "かざり", options: [
     { v: "none", label: "なし" }, { v: "star", label: "ほし" },
     { v: "flower", label: "はな" }, { v: "ribbon", label: "りぼん" } ] },
-  { key: "shirt", label: "ふく", options: [
+  { key: "shirt", tab: "shirt", label: "ふく", options: [
     { v: "#ff595e", label: "あか" }, { v: "#1982c4", label: "あお" },
     { v: "#8ac926", label: "みどり" }, { v: "#ffb703", label: "きいろ" },
     { v: "#c39bd3", label: "むらさき" }, { v: "#ff8fa3", label: "ぴんく" } ] }
 ];
 function defaultAvatar(role) {
-  const base = { skin: "#ffd3a6", hair: "short", hairColor: "#333333", eyes: "round",
-    mouth: "smile", glasses: "none", accessory: "none", shirt: "#1982c4" };
+  const base = { skin: "#ffd3a6", faceShape: "round", cheeks: "normal",
+    hair: "short", hairColor: "#333333", eyes: "round",
+    eyeGap: "0", eyeSize: "0", eyeY: "0", brows: "normal", browY: "0",
+    nose: "normal", mouth: "smile", mouthSize: "0",
+    glasses: "none", glassesColor: "#26355d", accessory: "none", shirt: "#1982c4" };
   if (["おかあさん", "おねえさん", "いもうと"].includes(role))
     return Object.assign(base, { hair: "bob", shirt: "#ff8fa3", accessory: "flower" });
   if (role === "おばあさん")
@@ -997,53 +1060,111 @@ function escapeHTML(s) {
 function avatarSVG(avatar, size) {
   const a = sanitizeAvatar(avatar, "かぞく");
   const ink = "#26355d";
-  /* 顔の基準：中心 x=100、目 y=96（x=76/124）。メガネ・眉・鼻・口・頬は
-     すべてこの基準に合わせて左右対称に置く。 */
+  /* 顔の基準：中心 x=100。目の中心は間隔・高さの調整で動く（既定 x=76/124, y=96）。
+     眉・メガネは目の中心に追随し、鼻・頬・耳は顔の形に追随する。 */
+  const face = { round: [54, 58], slim: [48, 62], wide: [60, 54] }[a.faceShape];
+  const faceRx = face[0], faceRy = face[1];
+  const gapDist = 24 + Number(a.eyeGap) * 3;          /* 18〜30 */
+  const eyeLX = 100 - gapDist, eyeRX = 100 + gapDist;
+  const eyeY = 96 + Number(a.eyeY) * 3;               /* 90〜102 */
+  const eyeS = [0.68, 0.84, 1, 1.18, 1.36][Number(a.eyeSize) + 2];
+  const r1 = n => Math.round(n * 10) / 10;
   let hairBack = "", hairFront = "";
   if (a.hair === "long") hairBack = '<path d="M44 100 Q40 36 100 32 Q160 36 156 100 L160 170 Q136 158 130 122 L70 122 Q64 158 40 170 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "bob") hairBack = '<path d="M46 100 Q42 36 100 32 Q158 36 154 100 L156 142 Q132 132 128 108 L72 108 Q68 132 44 142 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
-  if (a.hair === "short" || a.hair === "bob" || a.hair === "long" || a.hair === "bun")
+  if (a.hair === "twin") hairBack = '<circle cx="40" cy="62" r="18" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/><circle cx="160" cy="62" r="18" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/><path d="M34 74 Q28 118 42 138 Q54 118 50 78Z M166 74 Q172 118 158 138 Q146 118 150 78Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "pony") hairBack = '<path d="M146 44 Q182 60 178 118 Q174 150 152 158 Q164 104 140 62Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (["short", "bob", "long", "bun", "twin", "pony"].includes(a.hair))
     hairFront = '<path d="M46 80 Q43 35 100 33 Q157 35 154 80 Q148 54 129 56 Q117 44 100 52 Q83 44 71 56 Q52 54 46 80Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "bun") hairFront = '<circle cx="100" cy="25" r="19" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
+  if (a.hair === "pony") hairFront += '<circle cx="148" cy="48" r="9" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
+  if (a.hair === "spiky") hairFront = '<path d="M47 82 L50 42 L66 60 L78 30 L92 54 L104 28 L116 54 L130 32 L140 58 L154 44 L153 82 Q146 58 128 58 Q116 48 100 54 Q84 48 72 58 Q54 58 47 82Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "cap") hairFront = '<path d="M47 70 Q51 33 100 33 Q149 33 153 70 Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M37 72 Q100 60 163 72 Q163 83 100 82 Q37 83 37 72Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="32" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
-  /* おかっぱ・ながい髪は耳を覆うので耳を描かない */
-  const ears = (a.hair === "bob" || a.hair === "long") ? "" :
-    '<circle cx="47" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
-    '<circle cx="153" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>';
-  const eyeY = 96;
-  let eyes = "";
-  if (a.eyes === "smile") eyes = '<path d="M65 ' + (eyeY + 1) + ' Q76 ' + (eyeY - 10) + ' 87 ' + (eyeY + 1) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M113 ' + (eyeY + 1) + ' Q124 ' + (eyeY - 10) + ' 135 ' + (eyeY + 1) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  else if (a.eyes === "wink") eyes = '<circle cx="76" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/><path d="M113 ' + (eyeY - 2) + ' Q124 ' + (eyeY + 7) + ' 135 ' + (eyeY - 2) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  else if (a.eyes === "sparkle") eyes = '<circle cx="76" cy="' + eyeY + '" r="8.5" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="8.5" fill="' + ink + '"/><circle cx="79" cy="92" r="3.2" fill="#fff"/><circle cx="127" cy="92" r="3.2" fill="#fff"/><circle cx="72.5" cy="99.5" r="1.8" fill="#fff"/><circle cx="120.5" cy="99.5" r="1.8" fill="#fff"/>';
-  else eyes = '<circle cx="76" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/>';
+  /* おかっぱ・ながい髪・ついんは耳を覆うので耳を描かない */
+  const earDX = faceRx - 1;
+  const ears = ["bob", "long", "twin"].includes(a.hair) ? "" :
+    '<circle cx="' + (100 - earDX) + '" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
+    '<circle cx="' + (100 + earDX) + '" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>';
+  const oneEye = (cx, side) => {
+    const s = eyeS, cy = eyeY;
+    if (a.eyes === "smile") return '<path d="M' + r1(cx - 11 * s) + ' ' + r1(cy + 1) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 11 * s) + ' ' + r1(cy + 1) + '" stroke="' + ink + '" stroke-width="' + r1(6 * s) + '" fill="none" stroke-linecap="round"/>';
+    if (a.eyes === "wink" && side > 0) return '<path d="M' + r1(cx - 11 * s) + ' ' + r1(cy - 2) + ' Q' + cx + ' ' + r1(cy + 7 * s) + ' ' + r1(cx + 11 * s) + ' ' + r1(cy - 2) + '" stroke="' + ink + '" stroke-width="' + r1(6 * s) + '" fill="none" stroke-linecap="round"/>';
+    if (a.eyes === "sparkle") return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1(8.5 * s) + '" fill="' + ink + '"/><circle cx="' + r1(cx + 3 * s) + '" cy="' + r1(cy - 4 * s) + '" r="' + r1(3.2 * s) + '" fill="#fff"/><circle cx="' + r1(cx - 3.5 * s) + '" cy="' + r1(cy + 3.5 * s) + '" r="' + r1(1.8 * s) + '" fill="#fff"/>';
+    if (a.eyes === "tare") return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(7.5 * s) + '" ry="' + r1(5.5 * s) + '" fill="' + ink + '" transform="rotate(' + side * 20 + ' ' + cx + ' ' + cy + ')"/><path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 6 * s - side * 2) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - 6 * s + side * 2) + '" stroke="' + ink + '" stroke-width="' + r1(3.5 * s) + '" fill="none" stroke-linecap="round"/>';
+    if (a.eyes === "tsuri") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + ' Q' + cx + ' ' + r1(cy - 8 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - side * 3 * s) + ' Q' + cx + ' ' + r1(cy + 5 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + 'Z" fill="' + ink + '"/>';
+    if (a.eyes === "jito") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + ' L' + r1(cx + 9 * s) + ' ' + r1(cy - 3 * s) + ' Q' + cx + ' ' + r1(cy + 10 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + 'Z" fill="' + ink + '"/><path d="M' + r1(cx - 10 * s) + ' ' + r1(cy - 6 * s) + ' L' + r1(cx + 10 * s) + ' ' + r1(cy - 6 * s) + '" stroke="' + ink + '" stroke-width="' + r1(3.5 * s) + '" stroke-linecap="round"/>';
+    if (a.eyes === "heart") return '<path d="M' + cx + ' ' + r1(cy + 8 * s) + ' C' + r1(cx - 12 * s) + ' ' + r1(cy - 1 * s) + ' ' + r1(cx - 8 * s) + ' ' + r1(cy - 10 * s) + ' ' + cx + ' ' + r1(cy - 4 * s) + ' C' + r1(cx + 8 * s) + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 12 * s) + ' ' + r1(cy - 1 * s) + ' ' + cx + ' ' + r1(cy + 8 * s) + 'Z" fill="#ff595e" stroke="' + ink + '" stroke-width="' + r1(3 * s) + '" stroke-linejoin="round"/>';
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1(6.5 * s) + '" fill="' + ink + '"/>';
+  };
+  const eyes = oneEye(eyeLX, -1) + oneEye(eyeRX, 1);
+  /* 眉毛：目の中心に追随。既定は従来の位置・形 */
+  let brows = "";
+  if (a.brows !== "none") {
+    const by = 78 + Number(a.browY) * 2.5 + Number(a.eyeY) * 1.5;
+    const bw = a.brows === "thick" ? 7 : a.brows === "thin" ? 2.5 : 4;
+    const bo = a.brows === "thick" ? .85 : a.brows === "thin" ? .45 : .6;
+    const oneBrow = (cx, side) => {
+      let outerY = by + 1, innerY = by, ctrlY = by - 4;
+      if (a.brows === "up") { outerY = by - 5; innerY = by + 4; ctrlY = by - 3; }
+      if (a.brows === "down") { outerY = by + 5; innerY = by - 3; ctrlY = by - 1; }
+      const x1 = cx + side * 11, x2 = cx - side * 11;
+      return '<path d="M' + x1 + ' ' + r1(outerY) + ' Q' + cx + ' ' + r1(ctrlY) + ' ' + x2 + ' ' + r1(innerY) + '" stroke="' + ink + '" stroke-width="' + bw + '" fill="none" stroke-linecap="round" opacity="' + bo + '"/>';
+    };
+    brows = oneBrow(eyeLX, -1) + oneBrow(eyeRX, 1);
+  }
+  let nose = "";
+  const noseDy = Number(a.eyeY) * 1.2;
+  if (a.nose === "normal") nose = '<path d="M100 ' + r1(103 + noseDy) + ' Q96.5 ' + r1(111 + noseDy) + ' 101 ' + r1(113 + noseDy) + '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>';
+  else if (a.nose === "round") nose = '<circle cx="100" cy="' + r1(110 + noseDy) + '" r="4.5" fill="none" stroke="' + ink + '" stroke-width="3.5" opacity=".5"/>';
+  else if (a.nose === "point") nose = '<path d="M100 ' + r1(102 + noseDy) + ' L107 ' + r1(112 + noseDy) + ' Q100 ' + r1(116 + noseDy) + ' 94 ' + r1(112 + noseDy) + '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>';
   let mouth = "";
   if (a.mouth === "open") mouth = '<path d="M84 119 Q100 141 116 119 Q100 128 84 119Z" fill="#8c3b46" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M91 130 Q100 136 109 130 Q100 126 91 130Z" fill="#ff8fa3"/>';
   else if (a.mouth === "small") mouth = '<circle cx="100" cy="125" r="5.5" fill="none" stroke="' + ink + '" stroke-width="5"/>';
   else if (a.mouth === "grin") mouth = '<path d="M80 118 Q100 137 120 118 L114 131 Q100 138 86 131Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M85 124 Q100 132 115 124" stroke="' + ink + '" stroke-width="3" fill="none" opacity=".45"/>';
+  else if (a.mouth === "tongue") mouth = '<path d="M84 120 Q100 133 116 120" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M93 128 Q100 142 107 128 Q100 132 93 128Z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
+  else if (a.mouth === "flat") mouth = '<path d="M88 126 L112 126" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
   else mouth = '<path d="M84 121 Q100 134 116 121" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  /* メガネ：レンズ中心＝目の中心。まる r=18（57〜95／105〜143）、
-     しかく 40×36（56〜96／104〜144）。ブリッジの隙間を確保し、
-     つるはレンズ外側から耳（x=47/153, y=100）の上へ向ける。 */
+  const mouthS = [0.72, 0.88, 1, 1.16, 1.34][Number(a.mouthSize) + 2];
+  if (mouthS !== 1) mouth = '<g transform="translate(100 124) scale(' + mouthS + ') translate(-100 -124)">' + mouth + '</g>';
+  /* メガネ：レンズ中心＝目の中心。目が近いときはレンズを小さくして
+     ブリッジの隙間を確保し、つるは耳の上へ向ける。 */
   let glasses = "";
-  if (a.glasses === "round") glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"><path d="M57 90 L48 94 M143 90 L152 94" fill="none"/><circle cx="76" cy="96" r="18"/><circle cx="124" cy="96" r="18"/><path d="M94 91 Q100 86 106 91" fill="none"/></g>';
-  if (a.glasses === "square") glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"><path d="M56 90 L48 94 M144 90 L152 94" fill="none"/><rect x="56" y="78" width="40" height="36" rx="9"/><rect x="104" y="78" width="40" height="36" rx="9"/><path d="M96 90 Q100 86 104 90" fill="none"/></g>';
+  if (a.glasses === "round") {
+    const gr = Math.min(18, gapDist - 3);
+    glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + a.glassesColor + '" stroke-width="4.5" stroke-linecap="round">' +
+      '<path d="M' + r1(eyeLX - gr) + ' ' + r1(eyeY - 6) + ' L' + (100 - earDX + 1) + ' 94 M' + r1(eyeRX + gr) + ' ' + r1(eyeY - 6) + ' L' + (100 + earDX - 1) + ' 94" fill="none"/>' +
+      '<circle cx="' + eyeLX + '" cy="' + eyeY + '" r="' + gr + '"/><circle cx="' + eyeRX + '" cy="' + eyeY + '" r="' + gr + '"/>' +
+      '<path d="M' + r1(eyeLX + gr) + ' ' + r1(eyeY - 5) + ' Q100 ' + r1(eyeY - 10) + ' ' + r1(eyeRX - gr) + ' ' + r1(eyeY - 5) + '" fill="none"/></g>';
+  }
+  if (a.glasses === "square") {
+    const gw = Math.min(40, (gapDist - 2) * 2), gh = 36;
+    glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + a.glassesColor + '" stroke-width="4.5" stroke-linecap="round">' +
+      '<path d="M' + r1(eyeLX - gw / 2) + ' ' + r1(eyeY - 6) + ' L' + (100 - earDX + 1) + ' 94 M' + r1(eyeRX + gw / 2) + ' ' + r1(eyeY - 6) + ' L' + (100 + earDX - 1) + ' 94" fill="none"/>' +
+      '<rect x="' + r1(eyeLX - gw / 2) + '" y="' + r1(eyeY - gh / 2) + '" width="' + gw + '" height="' + gh + '" rx="9"/>' +
+      '<rect x="' + r1(eyeRX - gw / 2) + '" y="' + r1(eyeY - gh / 2) + '" width="' + gw + '" height="' + gh + '" rx="9"/>' +
+      '<path d="M' + r1(eyeLX + gw / 2) + ' ' + r1(eyeY - 6) + ' Q100 ' + r1(eyeY - 10) + ' ' + r1(eyeRX - gw / 2) + ' ' + r1(eyeY - 6) + '" fill="none"/></g>';
+  }
   /* かざりは髪の右上（中心 x=140）に寄せ、顔の外へはみ出させすぎない */
   let accessory = "";
   if (a.accessory === "star") accessory = '<path d="M140 33 L145.5 47 L160 48 L149 57 L152.5 71 L140 63 L127.5 71 L131 57 L120 48 L134.5 47Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
   if (a.accessory === "flower") accessory = '<g fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5"><circle cx="140" cy="39" r="9.5"/><circle cx="128" cy="48" r="9.5"/><circle cx="152" cy="48" r="9.5"/><circle cx="132" cy="60" r="9.5"/><circle cx="148" cy="60" r="9.5"/></g><circle cx="140" cy="50" r="8" fill="#ffd93d" stroke="' + ink + '" stroke-width="3.5"/>';
   if (a.accessory === "ribbon") accessory = '<path d="M140 52 L116 38 Q111 62 128 66Z M140 52 L164 38 Q169 62 152 66Z" fill="#ff595e" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="140" cy="53" r="9" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4"/>';
+  const cheekDX = faceRx - 13;
+  const cheeks = a.cheeks === "none" ? "" :
+    '<ellipse cx="' + (100 - cheekDX) + '" cy="117" rx="' + (a.cheeks === "strong" ? 12 : 10) + '" ry="' + (a.cheeks === "strong" ? 8 : 6.5) + '" fill="#ffb3b8" opacity="' + (a.cheeks === "strong" ? .95 : .75) + '"/>' +
+    '<ellipse cx="' + (100 + cheekDX) + '" cy="117" rx="' + (a.cheeks === "strong" ? 12 : 10) + '" ry="' + (a.cheeks === "strong" ? 8 : 6.5) + '" fill="#ffb3b8" opacity="' + (a.cheeks === "strong" ? .95 : .75) + '"/>';
+  /* 髪は顔の幅に合わせて横に伸縮させる（ほそながい／ひろい顔でも浮かない） */
+  const hairSX = faceRx / 54;
+  const hairWrap = s => hairSX === 1 ? s :
+    '<g transform="translate(100 0) scale(' + r1(hairSX * 100) / 100 + ' 1) translate(-100 0)">' + s + '</g>';
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" role="img" aria-label="にがおえ">' +
-    '<circle cx="100" cy="100" r="96" fill="#e8f7ff"/>' + hairBack +
+    '<circle cx="100" cy="100" r="96" fill="#e8f7ff"/>' + hairWrap(hairBack) +
     '<rect x="88" y="132" width="24" height="26" rx="8" fill="' + a.skin + '"/>' +
     '<path d="M28 200 C34 164 62 150 100 150 C138 150 166 164 172 200Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
     '<path d="M84 151 Q100 165 116 151" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
     ears +
-    '<ellipse cx="100" cy="95" rx="54" ry="58" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="5"/>' +
-    hairFront +
-    '<path d="M65 79 Q76 74 87 78 M113 78 Q124 74 135 79" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>' +
-    eyes + '<path d="M100 103 Q96.5 111 101 113" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>' +
-    '<ellipse cx="59" cy="117" rx="10" ry="6.5" fill="#ffb3b8" opacity=".75"/><ellipse cx="141" cy="117" rx="10" ry="6.5" fill="#ffb3b8" opacity=".75"/>' +
-    mouth + glasses + accessory + '</svg>';
+    '<ellipse cx="100" cy="95" rx="' + faceRx + '" ry="' + faceRy + '" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="5"/>' +
+    hairWrap(hairFront) + brows + eyes + nose + cheeks + mouth + glasses + accessory + '</svg>';
 }
 function personVisualHTML(person, size) {
   if (person.photo) return '<img src="' + person.photo + '" alt="">';
@@ -1097,10 +1218,24 @@ function renderPeopleList() {
     list.appendChild(b);
   }
 }
+/* 似顔絵は要素タブで1つずつ選ぶ（全部を一覧に並べない）。
+   プレビューは左に大きく常時表示し、選んだ結果をすぐ確認できる。 */
+let avatarTab = "eyes";
 function renderAvatarParts() {
+  const tabs = document.getElementById("avatarTabs");
+  tabs.innerHTML = "";
+  for (const tab of AVATAR_TABS) {
+    const b = document.createElement("button");
+    b.className = "avatarTab" + (avatarTab === tab.key ? " on" : "");
+    b.textContent = tab.label;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", avatarTab === tab.key ? "true" : "false");
+    b.addEventListener("click", () => { avatarTab = tab.key; renderNames(true); });
+    tabs.appendChild(b);
+  }
   const box = document.getElementById("avatarParts");
   box.innerHTML = "";
-  for (const part of AVATAR_PARTS) {
+  for (const part of AVATAR_PARTS.filter(part => part.tab === avatarTab)) {
     const row = document.createElement("div"); row.className = "partRow";
     const label = document.createElement("div"); label.className = "partLabel"; label.textContent = part.label;
     const opts = document.createElement("div"); opts.className = "partOpts";
@@ -1108,12 +1243,13 @@ function renderAvatarParts() {
       const b = document.createElement("button");
       b.className = "partOpt" + (draftPerson.avatar[part.key] === o.v ? " on" : "");
       b.title = o.label; b.setAttribute("aria-label", part.label + "：" + o.label);
+      b.setAttribute("aria-pressed", draftPerson.avatar[part.key] === o.v ? "true" : "false");
       if (o.v.startsWith("#")) b.innerHTML = '<span class="swatch" style="background:' + o.v + '"></span>';
       else b.textContent = o.label;
       b.addEventListener("click", () => {
         draftPerson.avatar[part.key] = o.v;
         if (draftPerson.photo) setNameMsg("写真を表示中です。似顔絵のパーツは保存されています。「写真を消して似顔絵に戻す」で確認できます。");
-        renderNames(false);
+        renderNames(true);
       });
       opts.appendChild(b);
     }
@@ -1164,7 +1300,7 @@ function renderNames(keepMsg) {
   document.getElementById("personEnabled").checked = draftPerson.enabled !== false;
   document.getElementById("deletePhotoBtn").style.display = draftPerson.photo ? "" : "none";
   document.getElementById("deletePersonBtn").style.display = draftPerson.id ? "" : "none";
-  renderPersonVisual(document.getElementById("avatarPreview"), draftPerson, 132);
+  renderPersonVisual(document.getElementById("avatarPreview"), draftPerson, 184);
   renderPeopleList();
   renderAvatarParts();
   if (!keepMsg) { /* メッセージは操作側で設定する */ }
