@@ -304,8 +304,13 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      normalizePersonName("あいうえおかきくけ") === "" && normalizePersonName("ゃまだ") === "" &&
      normalizePersonName("ゃ") === "" && normalizePersonName("ー") === "",
      "name validation rejects kanji/long/leading small");
-  ok(["じぶん","おとうさん","おかあさん","きょうだい","ともだち","せんせい"].every(r => ROLE_SUGGESTIONS.includes(r)),
-     "role suggestions include self/father/mother/sibling/friend/teacher");
+  ok(JSON.stringify(ROLE_CHOICES) === JSON.stringify(["じぶん","ともだち","かぞく","せんせい"]) &&
+     ROLE_FREE_LABEL === "じゆうに かく",
+     "role choices are hiragana self/friend/family/teacher + free");
+  ok(roleChoiceOf("じぶん") === "じぶん" && roleChoiceOf("せんせい") === "せんせい" &&
+     roleChoiceOf("おとうさん") === ROLE_FREE_LABEL && roleChoiceOf("ピアノの先生") === ROLE_FREE_LABEL &&
+     roleChoiceOf("father") === ROLE_FREE_LABEL && roleChoiceOf("teacher") === "せんせい",
+     "saved category maps to choice or free (legacy free text kept)");
   ok(MAX_PEOPLE === 10, "people slots = 10");
   ok(normalizeRole("  となりの おばちゃん ") === "となりの おばちゃん", "free-form category kept");
   ok(normalizeRole("teacher") === "せんせい" && normalizeRole("") === "かぞく", "legacy role id migrated / empty defaults");
@@ -318,6 +323,16 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   }
   ok(sanitizeAvatar({ hair: "evil", skin: "red" }, "self").hair === defaultAvatar("self").hair,
      "avatar sanitize rejects unknown parts");
+  /* メガネはレンズ中心＝目の中心（76/124, 96）、ブリッジの隙間あり */
+  const roundSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { glasses: "round" }), 200);
+  ok(roundSvg.includes('<circle cx="76" cy="96" r="18"/>') &&
+     roundSvg.includes('<circle cx="124" cy="96" r="18"/>') &&
+     roundSvg.includes('M94 91 Q100 86 106 91'),
+     "round glasses centered on eyes with bridge gap");
+  const squareSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { glasses: "square" }), 200);
+  ok(squareSvg.includes('<rect x="56" y="78" width="40" height="36"') &&
+     squareSvg.includes('<rect x="104" y="78" width="40" height="36"'),
+     "square glasses centered on eyes with bridge gap");
   const tinyPhoto = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
   ok(sanitizePerson({ id: "x1", name: "はなこ", role: "mother", photo: tinyPhoto }).photo === tinyPhoto,
      "photo dataURL accepted");

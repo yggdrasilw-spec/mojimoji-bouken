@@ -101,6 +101,13 @@
   .editorFields input[type="text"] { flex:1; }
   .editorFields select { font-size:23px; }
   .editorFields .checkLabel { font-size:20px; }
+  .roleRow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .roleRow .roleLabel { font-size:19px; font-weight:900; color:#26355d; }
+  .roleOpts { display:flex; gap:6px; flex-wrap:wrap; }
+  .roleOpt { min-height:42px; border:3px solid #d5dbe8; background:#fff; border-radius:999px; font-family:inherit; font-size:19px; font-weight:900; color:#26355d; cursor:pointer; padding:4px 16px; }
+  .roleOpt.on { border-color:#ff595e; background:#fff0f0; box-shadow:0 0 0 3px rgba(255,89,94,.2); }
+  #personRoleFree { display:none; }
+  #personRoleFree.on { display:flex; }
   .editorFields input[type="checkbox"] { width:28px; height:28px; accent-color:#8ac926; }
   .photoRow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .photoBtn { display:inline-flex; align-items:center; background:#1982c4; color:#fff; border-radius:999px; font-size:18px; font-weight:900; padding:7px 16px; cursor:pointer; box-shadow:0 4px 0 #125e8f; }
@@ -424,14 +431,8 @@
         <div class="editorTop">
           <div id="avatarPreview"></div>
           <div class="editorFields">
-            <label>カテゴリー <input id="personRole" type="text" maxlength="12" autocomplete="off" list="roleSuggestions" placeholder="自由に書けます（れい：じぶん）"></label>
-            <datalist id="roleSuggestions">
-              <option value="じぶん"></option><option value="おとうさん"></option><option value="おかあさん"></option>
-              <option value="おにいさん"></option><option value="おねえさん"></option><option value="おとうと"></option>
-              <option value="いもうと"></option><option value="きょうだい"></option><option value="おじいさん"></option>
-              <option value="おばあさん"></option><option value="ともだち"></option><option value="せんせい"></option>
-              <option value="かぞく"></option>
-            </datalist>
+            <div class="roleRow"><span class="roleLabel">かてごりー</span><span class="roleOpts" id="roleOpts"></span></div>
+            <label id="personRoleFree">じゆうに かく <input id="personRole" type="text" maxlength="12" autocomplete="off" placeholder="れい：おとうさん"></label>
             <label>なまえ <input id="personName" type="text" maxlength="8" autocomplete="off" placeholder="ひらがなで（れい：はなこ）"></label>
             <label class="checkLabel"><input id="personEnabled" type="checkbox" checked> なまえの問題に出す</label>
             <div class="photoRow">
@@ -868,18 +869,23 @@ const tierOf = id => WORD_TIER[id] || 1;
 const NAME_STORAGE_KEY = "mojimoji-names-v1";
 const NAME_LEVEL_N = 13;
 const MAX_PEOPLE = 10;
-/* カテゴリーは固定の選択肢にせず自由入力にする（候補は datalist で提示）。
+/* カテゴリーはひらがなの選択肢（じぶん・ともだち・かぞく・せんせい）と
+   「じゆうに かく」から選ぶ。自由記述の内容はそのまま保存するので、
+   旧版で自由入力したカテゴリー（おとうさん等）も壊れない。
    旧版の固定IDで保存されたデータは表示名へ移行する。 */
 const LEGACY_ROLE_LABELS = { self: "じぶん", father: "おとうさん", mother: "おかあさん",
   brother: "おにいさん", sister: "おねえさん", youngerBrother: "おとうと",
   youngerSister: "いもうと", sibling: "きょうだい", grandfather: "おじいさん",
   grandmother: "おばあさん", friend: "ともだち", teacher: "せんせい", family: "かぞく" };
-const ROLE_SUGGESTIONS = Object.values(LEGACY_ROLE_LABELS);
+const ROLE_CHOICES = ["じぶん", "ともだち", "かぞく", "せんせい"];
+const ROLE_FREE_LABEL = "じゆうに かく";
 function normalizeRole(raw) {
   const s = String(raw || "").trim().replace(/[\u0000-\u001f<>]/g, "").slice(0, 12);
   return LEGACY_ROLE_LABELS[s] || s || "かぞく";
 }
 const roleLabel = role => normalizeRole(role);
+/* 保存済みカテゴリーがどの選択肢に当たるか（当たらなければ自由記述） */
+const roleChoiceOf = role => ROLE_CHOICES.includes(normalizeRole(role)) ? normalizeRole(role) : ROLE_FREE_LABEL;
 const AVATAR_PARTS = [
   { key: "skin", label: "はだ", options: [
     { v: "#ffe3c2", label: "うすい" }, { v: "#ffd3a6", label: "ふつう" },
@@ -991,43 +997,52 @@ function escapeHTML(s) {
 function avatarSVG(avatar, size) {
   const a = sanitizeAvatar(avatar, "かぞく");
   const ink = "#26355d";
+  /* 顔の基準：中心 x=100、目 y=96（x=76/124）。メガネ・眉・鼻・口・頬は
+     すべてこの基準に合わせて左右対称に置く。 */
   let hairBack = "", hairFront = "";
-  if (a.hair === "long") hairBack = '<path d="M42 92 Q38 34 100 30 Q162 34 158 92 L164 168 Q132 154 128 118 L72 118 Q68 154 36 168 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
-  if (a.hair === "bob") hairBack = '<path d="M44 96 Q40 34 100 30 Q160 34 156 96 L158 140 Q128 128 126 104 L74 104 Q72 128 42 140 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "long") hairBack = '<path d="M44 100 Q40 36 100 32 Q160 36 156 100 L160 170 Q136 158 130 122 L70 122 Q64 158 40 170 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "bob") hairBack = '<path d="M46 100 Q42 36 100 32 Q158 36 154 100 L156 142 Q132 132 128 108 L72 108 Q68 132 44 142 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "short" || a.hair === "bob" || a.hair === "long" || a.hair === "bun")
-    hairFront = '<path d="M45 88 Q42 34 100 32 Q158 34 155 88 Q140 58 118 66 Q104 48 84 62 Q58 54 45 88Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
-  if (a.hair === "bun") hairFront = '<circle cx="100" cy="26" r="21" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
-  if (a.hair === "cap") hairFront = '<path d="M44 76 Q48 30 100 30 Q152 30 156 76 Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M34 78 Q100 60 166 78 Q166 92 100 90 Q34 92 34 78Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="30" r="8" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
+    hairFront = '<path d="M46 80 Q43 35 100 33 Q157 35 154 80 Q148 54 129 56 Q117 44 100 52 Q83 44 71 56 Q52 54 46 80Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "bun") hairFront = '<circle cx="100" cy="25" r="19" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
+  if (a.hair === "cap") hairFront = '<path d="M47 70 Q51 33 100 33 Q149 33 153 70 Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M37 72 Q100 60 163 72 Q163 83 100 82 Q37 83 37 72Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="32" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
+  /* おかっぱ・ながい髪は耳を覆うので耳を描かない */
+  const ears = (a.hair === "bob" || a.hair === "long") ? "" :
+    '<circle cx="47" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
+    '<circle cx="153" cy="100" r="11" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>';
   const eyeY = 96;
   let eyes = "";
-  if (a.eyes === "smile") eyes = '<path d="M64 ' + eyeY + ' Q76 84 88 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M112 ' + eyeY + ' Q124 84 136 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  else if (a.eyes === "wink") eyes = '<circle cx="76" cy="' + eyeY + '" r="7" fill="' + ink + '"/><path d="M112 ' + eyeY + ' Q124 104 136 ' + eyeY + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  else if (a.eyes === "sparkle") eyes = '<circle cx="76" cy="' + eyeY + '" r="9" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="9" fill="' + ink + '"/><circle cx="79" cy="92" r="3.5" fill="#fff"/><circle cx="127" cy="92" r="3.5" fill="#fff"/><circle cx="72" cy="100" r="2" fill="#fff"/><circle cx="120" cy="100" r="2" fill="#fff"/>';
-  else eyes = '<circle cx="76" cy="' + eyeY + '" r="7" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="7" fill="' + ink + '"/>';
+  if (a.eyes === "smile") eyes = '<path d="M65 ' + (eyeY + 1) + ' Q76 ' + (eyeY - 10) + ' 87 ' + (eyeY + 1) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M113 ' + (eyeY + 1) + ' Q124 ' + (eyeY - 10) + ' 135 ' + (eyeY + 1) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  else if (a.eyes === "wink") eyes = '<circle cx="76" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/><path d="M113 ' + (eyeY - 2) + ' Q124 ' + (eyeY + 7) + ' 135 ' + (eyeY - 2) + '" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  else if (a.eyes === "sparkle") eyes = '<circle cx="76" cy="' + eyeY + '" r="8.5" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="8.5" fill="' + ink + '"/><circle cx="79" cy="92" r="3.2" fill="#fff"/><circle cx="127" cy="92" r="3.2" fill="#fff"/><circle cx="72.5" cy="99.5" r="1.8" fill="#fff"/><circle cx="120.5" cy="99.5" r="1.8" fill="#fff"/>';
+  else eyes = '<circle cx="76" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/><circle cx="124" cy="' + eyeY + '" r="6.5" fill="' + ink + '"/>';
   let mouth = "";
-  if (a.mouth === "open") mouth = '<path d="M82 116 Q100 142 118 116 Q100 126 82 116Z" fill="#8c3b46" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M90 128 Q100 134 110 128 Q100 124 90 128Z" fill="#ff8fa3"/>';
-  else if (a.mouth === "small") mouth = '<circle cx="100" cy="122" r="6" fill="none" stroke="' + ink + '" stroke-width="5"/>';
-  else if (a.mouth === "grin") mouth = '<path d="M78 114 Q100 134 124 112 L118 128 Q100 138 84 128Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-  else mouth = '<path d="M82 116 Q100 132 118 116" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  if (a.mouth === "open") mouth = '<path d="M84 119 Q100 141 116 119 Q100 128 84 119Z" fill="#8c3b46" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M91 130 Q100 136 109 130 Q100 126 91 130Z" fill="#ff8fa3"/>';
+  else if (a.mouth === "small") mouth = '<circle cx="100" cy="125" r="5.5" fill="none" stroke="' + ink + '" stroke-width="5"/>';
+  else if (a.mouth === "grin") mouth = '<path d="M80 118 Q100 137 120 118 L114 131 Q100 138 86 131Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M85 124 Q100 132 115 124" stroke="' + ink + '" stroke-width="3" fill="none" opacity=".45"/>';
+  else mouth = '<path d="M84 121 Q100 134 116 121" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  /* メガネ：レンズ中心＝目の中心。まる r=18（57〜95／105〜143）、
+     しかく 40×36（56〜96／104〜144）。ブリッジの隙間を確保し、
+     つるはレンズ外側から耳（x=47/153, y=100）の上へ向ける。 */
   let glasses = "";
-  if (a.glasses === "round") glasses = '<g fill="rgba(255,255,255,.14)" stroke="' + ink + '" stroke-width="5"><circle cx="76" cy="96" r="23"/><circle cx="124" cy="96" r="23"/><path d="M99 92 Q100 86 101 92" fill="none"/><path d="M53 90 L42 84 M147 90 L158 84" fill="none"/></g>';
-  if (a.glasses === "square") glasses = '<g fill="rgba(255,255,255,.14)" stroke="' + ink + '" stroke-width="5"><rect x="52" y="76" width="48" height="40" rx="9"/><rect x="100" y="76" width="48" height="40" rx="9"/><path d="M52 86 L42 82 M148 86 L158 82" fill="none"/></g>';
+  if (a.glasses === "round") glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"><path d="M57 90 L48 94 M143 90 L152 94" fill="none"/><circle cx="76" cy="96" r="18"/><circle cx="124" cy="96" r="18"/><path d="M94 91 Q100 86 106 91" fill="none"/></g>';
+  if (a.glasses === "square") glasses = '<g fill="rgba(255,255,255,.12)" stroke="' + ink + '" stroke-width="4.5" stroke-linecap="round"><path d="M56 90 L48 94 M144 90 L152 94" fill="none"/><rect x="56" y="78" width="40" height="36" rx="9"/><rect x="104" y="78" width="40" height="36" rx="9"/><path d="M96 90 Q100 86 104 90" fill="none"/></g>';
+  /* かざりは髪の右上（中心 x=140）に寄せ、顔の外へはみ出させすぎない */
   let accessory = "";
-  if (a.accessory === "star") accessory = '<path d="M146 34 L152 50 L169 51 L156 61 L160 78 L146 68 L132 78 L136 61 L123 51 L140 50Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-  if (a.accessory === "flower") accessory = '<g fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5"><circle cx="146" cy="38" r="11"/><circle cx="132" cy="50" r="11"/><circle cx="160" cy="50" r="11"/><circle cx="138" cy="64" r="11"/><circle cx="154" cy="64" r="11"/></g><circle cx="146" cy="52" r="9" fill="#ffd93d" stroke="' + ink + '" stroke-width="3.5"/>';
-  if (a.accessory === "ribbon") accessory = '<path d="M146 54 L118 36 Q112 62 132 68Z M146 54 L174 36 Q180 62 160 68Z" fill="#ff595e" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="146" cy="55" r="10" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4"/>';
+  if (a.accessory === "star") accessory = '<path d="M140 33 L145.5 47 L160 48 L149 57 L152.5 71 L140 63 L127.5 71 L131 57 L120 48 L134.5 47Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+  if (a.accessory === "flower") accessory = '<g fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5"><circle cx="140" cy="39" r="9.5"/><circle cx="128" cy="48" r="9.5"/><circle cx="152" cy="48" r="9.5"/><circle cx="132" cy="60" r="9.5"/><circle cx="148" cy="60" r="9.5"/></g><circle cx="140" cy="50" r="8" fill="#ffd93d" stroke="' + ink + '" stroke-width="3.5"/>';
+  if (a.accessory === "ribbon") accessory = '<path d="M140 52 L116 38 Q111 62 128 66Z M140 52 L164 38 Q169 62 152 66Z" fill="#ff595e" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="140" cy="53" r="9" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4"/>';
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200" role="img" aria-label="にがおえ">' +
     '<circle cx="100" cy="100" r="96" fill="#e8f7ff"/>' + hairBack +
-    '<rect x="87" y="130" width="26" height="28" rx="8" fill="' + a.skin + '"/>' +
-    '<path d="M28 200 C34 162 62 148 100 148 C138 148 166 162 172 200Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
-    '<path d="M82 150 Q100 166 118 150 L110 142 Q100 150 90 142Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>' +
-    '<circle cx="46" cy="98" r="12" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
-    '<circle cx="154" cy="98" r="12" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="4"/>' +
-    '<ellipse cx="100" cy="94" rx="55" ry="59" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="5"/>' +
+    '<rect x="88" y="132" width="24" height="26" rx="8" fill="' + a.skin + '"/>' +
+    '<path d="M28 200 C34 164 62 150 100 150 C138 150 166 164 172 200Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M84 151 Q100 165 116 151" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    ears +
+    '<ellipse cx="100" cy="95" rx="54" ry="58" fill="' + a.skin + '" stroke="' + ink + '" stroke-width="5"/>' +
     hairFront +
-    '<path d="M64 80 Q76 74 88 79 M112 79 Q124 74 136 80" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/>' +
-    eyes + '<path d="M100 104 Q96 112 101 114" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".55"/>' +
-    '<ellipse cx="62" cy="114" rx="11" ry="7" fill="#ffb3b8" opacity=".8"/><ellipse cx="138" cy="114" rx="11" ry="7" fill="#ffb3b8" opacity=".8"/>' +
+    '<path d="M65 79 Q76 74 87 78 M113 78 Q124 74 135 79" stroke="' + ink + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>' +
+    eyes + '<path d="M100 103 Q96.5 111 101 113" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>' +
+    '<ellipse cx="59" cy="117" rx="10" ry="6.5" fill="#ffb3b8" opacity=".75"/><ellipse cx="141" cy="117" rx="10" ry="6.5" fill="#ffb3b8" opacity=".75"/>' +
     mouth + glasses + accessory + '</svg>';
 }
 function personVisualHTML(person, size) {
@@ -1042,7 +1057,7 @@ function renderPersonVisual(el, person, size) {
 /* 設定画面の編集状態（保存するまで PEOPLE には反映しない） */
 let draftPerson = null;
 function suggestedRole() {
-  for (const r of ["じぶん", "おとうさん", "おかあさん", "きょうだい", "ともだち", "せんせい"])
+  for (const r of ROLE_CHOICES)
     if (!PEOPLE.some(p => roleLabel(p.role) === r)) return r;
   return "ともだち";
 }
@@ -1062,7 +1077,7 @@ function renderPeopleList() {
   if (!PEOPLE.length) {
     const d = document.createElement("div");
     d.className = "peopleEmpty";
-    d.textContent = "まだ登録がありません。自分・お父さん・お母さん・兄弟・友達・先生など、10人まで名前と似顔絵（または写真）を登録できます。";
+    d.textContent = "まだ登録がありません。じぶん・ともだち・かぞく・せんせいなど、10人まで名前と似顔絵（または写真）を登録できます。";
     list.appendChild(d);
     return;
   }
@@ -1105,14 +1120,45 @@ function renderAvatarParts() {
     row.appendChild(label); row.appendChild(opts); box.appendChild(row);
   }
 }
+function renderRoleOpts() {
+  const choice = draftPerson.roleChoice || roleChoiceOf(draftPerson.role);
+  draftPerson.roleChoice = choice;
+  const box = document.getElementById("roleOpts");
+  box.innerHTML = "";
+  for (const c of [...ROLE_CHOICES, ROLE_FREE_LABEL]) {
+    const b = document.createElement("button");
+    b.className = "roleOpt" + (choice === c ? " on" : "");
+    b.textContent = c;
+    b.setAttribute("aria-pressed", choice === c ? "true" : "false");
+    b.addEventListener("click", () => {
+      if (c === ROLE_FREE_LABEL) {
+        if (draftPerson.roleFree === undefined)
+          draftPerson.roleFree = roleChoiceOf(draftPerson.role) === ROLE_FREE_LABEL ? draftPerson.role : "";
+        draftPerson.role = draftPerson.roleFree;
+      } else {
+        if (roleChoiceOf(draftPerson.role) === ROLE_FREE_LABEL) draftPerson.roleFree = draftPerson.role;
+        draftPerson.role = c;
+        if (!draftPerson.id) draftPerson.avatar = defaultAvatar(c);
+      }
+      draftPerson.roleChoice = c;
+      renderNames(true);
+      if (c === ROLE_FREE_LABEL) document.getElementById("personRole").focus();
+    });
+    box.appendChild(b);
+  }
+  const free = choice === ROLE_FREE_LABEL;
+  document.getElementById("personRoleFree").className = free ? "on" : "";
+  const roleInput = document.getElementById("personRole");
+  const freeText = free ? draftPerson.role : (draftPerson.roleFree || "");
+  if (roleInput.value !== freeText) roleInput.value = freeText;
+}
 function renderNames(keepMsg) {
   if (!draftPerson) draftPerson = PEOPLE.length ? JSON.parse(JSON.stringify(PEOPLE[0])) : newDraft();
   /* 切り取り調整中に対象の人が変わったら、別の人へ写真が付かないよう破棄する */
   if (typeof photoCrop !== "undefined" && photoCrop && photoCrop.draft !== draftPerson) closePhotoCrop();
   document.getElementById("editorTitle").textContent =
-    draftPerson.id ? roleLabel(draftPerson.role) + "の 編集" : "あたらしい 人";
-  const roleInput = document.getElementById("personRole");
-  if (roleInput.value !== draftPerson.role) roleInput.value = draftPerson.role;
+    draftPerson.id ? (String(draftPerson.role || "").trim() ? roleLabel(draftPerson.role) + "の 編集" : "へんしゅう") : "あたらしい 人";
+  renderRoleOpts();
   const nameInput = document.getElementById("personName");
   if (nameInput.value !== draftPerson.name) nameInput.value = draftPerson.name;
   document.getElementById("personEnabled").checked = draftPerson.enabled !== false;
@@ -1139,17 +1185,26 @@ document.getElementById("addPersonBtn").addEventListener("click", () => {
   renderNames();
   document.getElementById("personName").focus();
 });
-document.getElementById("personRole").addEventListener("input", e => { draftPerson.role = e.target.value; });
+document.getElementById("personRole").addEventListener("input", e => {
+  draftPerson.role = e.target.value;
+  draftPerson.roleFree = e.target.value;
+  draftPerson.roleChoice = ROLE_FREE_LABEL;
+});
 document.getElementById("personRole").addEventListener("change", e => {
-  draftPerson.role = normalizeRole(e.target.value);
-  if (!draftPerson.id) draftPerson.avatar = defaultAvatar(draftPerson.role);
-  renderNames();
+  draftPerson.role = String(e.target.value || "").trim().replace(/[\u0000-\u001f<>]/g, "").slice(0, 12);
+  draftPerson.roleFree = draftPerson.role;
+  if (!draftPerson.id && draftPerson.role) draftPerson.avatar = defaultAvatar(draftPerson.role);
+  renderNames(true);
 });
 document.getElementById("personName").addEventListener("input", e => { draftPerson.name = e.target.value; });
 document.getElementById("personEnabled").addEventListener("change", e => { draftPerson.enabled = e.target.checked; });
 document.getElementById("savePersonBtn").addEventListener("click", () => {
   const name = normalizePersonName(draftPerson.name);
   if (!name) { setNameMsg("名前は ひらがな1〜8文字で入れてください（カタカナも自動で直します）。"); return; }
+  if ((draftPerson.roleChoice || roleChoiceOf(draftPerson.role)) === ROLE_FREE_LABEL &&
+      !String(draftPerson.role || "").trim()) {
+    setNameMsg("かてごりーを書いてください（れい：おとうさん）。"); return;
+  }
   if (!draftPerson.id && PEOPLE.length >= MAX_PEOPLE) { setNameMsg("登録できるのは" + MAX_PEOPLE + "人までです。"); return; }
   const before = JSON.stringify(PEOPLE);
   const person = sanitizePerson(Object.assign({}, draftPerson, {
