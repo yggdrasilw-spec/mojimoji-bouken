@@ -143,6 +143,17 @@
   .partOpt { min-width:50px; min-height:50px; border:3px solid #d5dbe8; background:#fff; border-radius:16px; font-family:inherit; font-size:18px; font-weight:900; color:#26355d; cursor:pointer; padding:4px 12px; display:flex; align-items:center; justify-content:center; }
   .partOpt.on { border-color:#ff595e; background:#fff0f0; box-shadow:0 0 0 3px rgba(255,89,94,.2); }
   .partOpt .swatch { width:26px; height:26px; border-radius:50%; border:3px solid #26355d; display:block; }
+  /* 調整スライダー：1年生でもつまみやすい大きなつまみ・太い溝。両端に意味の言葉 */
+  .partSlider { flex:1; display:flex; align-items:center; gap:10px; min-width:0; }
+  .partSliderEnd { flex:none; font-size:17px; font-weight:900; color:#47608f; }
+  .partSlider input[type="range"] { flex:1; min-width:180px; height:52px; margin:0; accent-color:#ff595e; cursor:pointer; -webkit-appearance:none; appearance:none; background:transparent; }
+  .partSlider input[type="range"]::-webkit-slider-runnable-track { height:14px; border-radius:999px; background:#d5dbe8; box-shadow:inset 0 2px 0 rgba(38,53,93,.18); }
+  .partSlider input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:46px; height:46px; margin-top:-16px; border-radius:50%; background:#ff595e; border:4px solid #fff; box-shadow:0 3px 0 rgba(38,53,93,.35); }
+  .partSlider input[type="range"]::-moz-range-track { height:14px; border-radius:999px; background:#d5dbe8; }
+  .partSlider input[type="range"]::-moz-range-thumb { width:38px; height:38px; border-radius:50%; background:#ff595e; border:4px solid #fff; box-shadow:0 3px 0 rgba(38,53,93,.35); }
+  .partSlider input[type="range"]:focus-visible { outline:4px solid rgba(25,130,196,.45); outline-offset:2px; border-radius:999px; }
+  .partReset { flex:none; min-height:50px; border:3px solid #d5dbe8; background:#fff; border-radius:999px; font-family:inherit; font-size:17px; font-weight:900; color:#47608f; cursor:pointer; padding:4px 16px; }
+  .partReset:active { transform:scale(.95); }
   .editorActions { display:flex; gap:14px; align-items:center; margin-top:8px; position:sticky; bottom:0; background:rgba(255,255,255,.96); padding:9px 0 2px; border-radius:14px; }
   #savePersonBtn { font-size:27px; padding:12px 42px; }
   .personIntroCard { width:178px; min-height:216px; border:none; border-radius:24px; background:#fff; box-shadow:0 6px 0 #d5dbe8; cursor:pointer; font-family:inherit; padding:12px 8px; animation:popIn .35s ease backwards; }
@@ -910,7 +921,8 @@ const roleLabel = role => normalizeRole(role);
 /* 保存済みカテゴリーがどの選択肢に当たるか（当たらなければ自由記述） */
 const roleChoiceOf = role => ROLE_CHOICES.includes(normalizeRole(role)) ? normalizeRole(role) : ROLE_FREE_LABEL;
 /* 似顔絵パーツは要素（タブ）ごとに1つずつ選ぶ。一覧で全部並べない。
-   調整項目（間隔・大きさ・高さ）は5段階のボタンで、既定は "0"（従来の見た目）。
+   調整項目（間隔・大きさ・高さ）はスライダーで、値は "-2"〜"2"（0.1刻み）。
+   旧5段階ボタンの保存値 "-2"〜"2" はそのまま同じ位置・見た目になる（非破壊）。既定は "0"。
    旧データに無いキーは sanitizeAvatar で既定値になるため壊れない。 */
 const AVATAR_TABS = [
   { key: "face", label: "かお" }, { key: "hair", label: "かみ" },
@@ -918,7 +930,25 @@ const AVATAR_TABS = [
   { key: "noseMouth", label: "はな・くち" }, { key: "goods", label: "めがね・かざり" },
   { key: "shirt", label: "ふく" }
 ];
-const step5 = labels => ["-2", "-1", "0", "1", "2"].map((v, i) => ({ v, label: labels[i] }));
+/* スライダー調整：minLabel/maxLabel は両端の意味（ひらがな）。範囲は旧5段階と同じ -2〜2 */
+const sliderPart = (key, tab, label, minLabel, maxLabel) =>
+  ({ key, tab, label, slider: true, min: -2, max: 2, step: 0.1, minLabel, maxLabel });
+const ADJUST_MIN = -2, ADJUST_MAX = 2;
+/* 調整値を安全に読む：数値で範囲内ならそのまま（0.1刻みに丸める）。
+   範囲外・不正値は null（呼び出し側で既定 "0" にする＝従来の弾き方） */
+function sanitizeAdjust(v) {
+  if (typeof v !== "string" && typeof v !== "number") return null;
+  if (typeof v === "string" && v.trim() === "") return null;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < ADJUST_MIN || n > ADJUST_MAX) return null;
+  return String(Math.round(n * 10) / 10);
+}
+/* 旧5段階の倍率表を、スライダーの中間値でも滑らかに補間する */
+function adjustScale(table, v) {
+  const x = Math.min(2, Math.max(-2, Number(v) || 0)) + 2;
+  const i = Math.min(3, Math.floor(x));
+  return table[i] + (table[i + 1] - table[i]) * (x - i);
+}
 const AVATAR_PARTS = [
   { key: "skin", tab: "face", label: "はだ", options: [
     { v: "#ffe3c2", label: "うすい" }, { v: "#ffd3a6", label: "ふつう" },
@@ -944,14 +974,14 @@ const AVATAR_PARTS = [
     { v: "wink", label: "ウインク" }, { v: "sparkle", label: "キラキラ" },
     { v: "tare", label: "たれめ" }, { v: "tsuri", label: "つりめ" },
     { v: "jito", label: "じとめ" }, { v: "heart", label: "はーと" } ] },
-  { key: "eyeGap", tab: "eyes", label: "あいだ", options: step5(["とてもちかい", "ちかい", "ふつう", "とおい", "とてもとおい"]) },
-  { key: "eyeSize", tab: "eyes", label: "おおきさ", options: step5(["とてもちいさい", "ちいさい", "ふつう", "おおきい", "とてもおおきい"]) },
-  { key: "eyeY", tab: "eyes", label: "たかさ", options: step5(["とてもうえ", "うえ", "ふつう", "した", "とてもした"]) },
+  sliderPart("eyeGap", "eyes", "あいだ", "ちかい", "とおい"),
+  sliderPart("eyeSize", "eyes", "おおきさ", "ちいさい", "おおきい"),
+  sliderPart("eyeY", "eyes", "たかさ", "うえ", "した"),
   { key: "brows", tab: "brows", label: "まゆげ", options: [
     { v: "normal", label: "ふつう" }, { v: "up", label: "あがり" },
     { v: "down", label: "さがり" }, { v: "thick", label: "ふとい" },
     { v: "thin", label: "うすい" }, { v: "none", label: "なし" } ] },
-  { key: "browY", tab: "brows", label: "たかさ", options: step5(["とてもうえ", "うえ", "ふつう", "した", "とてもした"]) },
+  sliderPart("browY", "brows", "たかさ", "うえ", "した"),
   { key: "nose", tab: "noseMouth", label: "はな", options: [
     { v: "normal", label: "ふつう" }, { v: "round", label: "まるい" },
     { v: "point", label: "とがった" }, { v: "none", label: "なし" } ] },
@@ -959,7 +989,7 @@ const AVATAR_PARTS = [
     { v: "smile", label: "にっこり" }, { v: "open", label: "あーん" },
     { v: "small", label: "ちいさい" }, { v: "grin", label: "にやり" },
     { v: "tongue", label: "ぺろり" }, { v: "flat", label: "まっすぐ" } ] },
-  { key: "mouthSize", tab: "noseMouth", label: "おおきさ", options: step5(["とてもちいさい", "ちいさい", "ふつう", "おおきい", "とてもおおきい"]) },
+  sliderPart("mouthSize", "noseMouth", "おおきさ", "ちいさい", "おおきい"),
   { key: "glasses", tab: "goods", label: "めがね", options: [
     { v: "none", label: "なし" }, { v: "round", label: "まる" }, { v: "square", label: "しかく" } ] },
   { key: "glassesColor", tab: "goods", label: "めがねの色", options: [
@@ -995,7 +1025,10 @@ function defaultAvatar(role) {
 function sanitizeAvatar(a, role) {
   const out = defaultAvatar(role);
   if (a && typeof a === "object") for (const part of AVATAR_PARTS) {
-    if (part.options.some(o => o.v === a[part.key])) out[part.key] = a[part.key];
+    if (part.slider) {
+      const v = sanitizeAdjust(a[part.key]);
+      if (v !== null) out[part.key] = v;
+    } else if (part.options.some(o => o.v === a[part.key])) out[part.key] = a[part.key];
   }
   return out;
 }
@@ -1067,7 +1100,7 @@ function avatarSVG(avatar, size) {
   const gapDist = 24 + Number(a.eyeGap) * 3;          /* 18〜30 */
   const eyeLX = 100 - gapDist, eyeRX = 100 + gapDist;
   const eyeY = 96 + Number(a.eyeY) * 3;               /* 90〜102 */
-  const eyeS = [0.68, 0.84, 1, 1.18, 1.36][Number(a.eyeSize) + 2];
+  const eyeS = adjustScale([0.68, 0.84, 1, 1.18, 1.36], a.eyeSize);
   const r1 = n => Math.round(n * 10) / 10;
   let hairBack = "", hairFront = "";
   if (a.hair === "long") hairBack = '<path d="M44 100 Q40 36 100 32 Q160 36 156 100 L160 170 Q136 158 130 122 L70 122 Q64 158 40 170 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
@@ -1124,8 +1157,8 @@ function avatarSVG(avatar, size) {
   else if (a.mouth === "tongue") mouth = '<path d="M84 120 Q100 133 116 120" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M93 128 Q100 142 107 128 Q100 132 93 128Z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
   else if (a.mouth === "flat") mouth = '<path d="M88 126 L112 126" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
   else mouth = '<path d="M84 121 Q100 134 116 121" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
-  const mouthS = [0.72, 0.88, 1, 1.16, 1.34][Number(a.mouthSize) + 2];
-  if (mouthS !== 1) mouth = '<g transform="translate(100 124) scale(' + mouthS + ') translate(-100 -124)">' + mouth + '</g>';
+  const mouthS = adjustScale([0.72, 0.88, 1, 1.16, 1.34], a.mouthSize);
+  if (mouthS !== 1) mouth = '<g transform="translate(100 124) scale(' + r1(mouthS * 100) / 100 + ') translate(-100 -124)">' + mouth + '</g>';
   /* メガネ：レンズ中心＝目の中心。目が近いときはレンズを小さくして
      ブリッジの隙間を確保し、つるは耳の上へ向ける。 */
   let glasses = "";
@@ -1238,6 +1271,31 @@ function renderAvatarParts() {
   for (const part of AVATAR_PARTS.filter(part => part.tab === avatarTab)) {
     const row = document.createElement("div"); row.className = "partRow";
     const label = document.createElement("div"); label.className = "partLabel"; label.textContent = part.label;
+    if (part.slider) {
+      /* スライダーはドラッグ中に再描画しない（つまみを離さない）。
+         プレビューだけその場で更新し、保存は従来どおり「ほぞん」ボタン */
+      const wrap = document.createElement("div"); wrap.className = "partSlider";
+      const lo = document.createElement("span"); lo.className = "partSliderEnd"; lo.textContent = part.minLabel;
+      const hi = document.createElement("span"); hi.className = "partSliderEnd"; hi.textContent = part.maxLabel;
+      const input = document.createElement("input");
+      input.type = "range"; input.min = part.min; input.max = part.max; input.step = part.step;
+      input.value = draftPerson.avatar[part.key];
+      input.setAttribute("aria-label", part.label + "（" + part.minLabel + "〜" + part.maxLabel + "）");
+      const applySlider = () => {
+        const v = sanitizeAdjust(input.value);
+        draftPerson.avatar[part.key] = v === null ? "0" : v;
+        if (draftPerson.photo) setNameMsg("写真を表示中です。似顔絵のパーツは保存されています。「写真を消して似顔絵に戻す」で確認できます。");
+        renderPersonVisual(document.getElementById("avatarPreview"), draftPerson, 184);
+      };
+      input.addEventListener("input", applySlider);
+      const reset = document.createElement("button");
+      reset.className = "partReset"; reset.textContent = "ふつう";
+      reset.setAttribute("aria-label", part.label + "を ふつうに もどす");
+      reset.addEventListener("click", () => { input.value = "0"; applySlider(); });
+      wrap.appendChild(lo); wrap.appendChild(input); wrap.appendChild(hi); wrap.appendChild(reset);
+      row.appendChild(label); row.appendChild(wrap); box.appendChild(row);
+      continue;
+    }
     const opts = document.createElement("div"); opts.className = "partOpts";
     for (const o of part.options) {
       const b = document.createElement("button");

@@ -316,7 +316,7 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   ok(normalizeRole("teacher") === "せんせい" && normalizeRole("") === "かぞく", "legacy role id migrated / empty defaults");
   ok(sanitizePerson({ id: "x3", name: "はなこ", role: "ピアノの先生" }).role === "ピアノの先生",
      "custom category saved as-is");
-  for (const part of AVATAR_PARTS) for (const o of part.options) {
+  for (const part of AVATAR_PARTS) for (const o of (part.options || [])) {
     const av = defaultAvatar("self"); av[part.key] = o.v;
     const svg = avatarSVG(av, 120);
     ok(svg.startsWith("<svg") && svg.includes('viewBox="0 0 200 200"'), "avatar part renders " + part.key + "=" + o.v);
@@ -349,6 +349,27 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      "legacy avatar gets defaults for new parts");
   ok(avatarSVG(legacyAvatar, 200).includes('<circle cx="76" cy="96" r="18"/>'),
      "legacy avatar glasses unchanged");
+  /* スライダー調整：旧5段階の保存値はそのまま、中間値も受け付け、範囲外は既定へ */
+  const sliderKeys = AVATAR_PARTS.filter(part => part.slider).map(part => part.key);
+  ok(JSON.stringify(sliderKeys) === JSON.stringify(["eyeGap","eyeSize","eyeY","browY","mouthSize"]) &&
+     AVATAR_PARTS.filter(part => part.slider).every(part => part.min === -2 && part.max === 2 && part.step === 0.1 && part.minLabel && part.maxLabel),
+     "adjustments are sliders -2..2 step 0.1 with end labels");
+  ok(sanitizeAvatar({ eyeGap: "-2" }, "かぞく").eyeGap === "-2" &&
+     sanitizeAvatar({ eyeGap: "1.3" }, "かぞく").eyeGap === "1.3" &&
+     sanitizeAvatar({ eyeGap: 0.5 }, "かぞく").eyeGap === "0.5" &&
+     sanitizeAvatar({ eyeGap: "1.26" }, "かぞく").eyeGap === "1.3",
+     "slider values keep legacy steps and accept in-between values");
+  ok(sanitizeAdjust("2.1") === null && sanitizeAdjust("-2.1") === null &&
+     sanitizeAdjust("abc") === null && sanitizeAdjust("") === null && sanitizeAdjust(null) === null,
+     "slider sanitize rejects out-of-range/invalid");
+  ok(adjustScale([0.68,0.84,1,1.18,1.36], "-2") === 0.68 &&
+     adjustScale([0.68,0.84,1,1.18,1.36], "0") === 1 &&
+     adjustScale([0.68,0.84,1,1.18,1.36], "2") === 1.36 &&
+     Math.abs(adjustScale([0.68,0.84,1,1.18,1.36], "0.5") - 1.09) < 1e-9,
+     "adjust scale matches legacy steps and interpolates");
+  const midSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "0.5", eyeY: "-0.5", eyeSize: "0.5", browY: "0.5", mouthSize: "-0.5", glasses: "round" }), 200);
+  ok(midSvg.includes('<circle cx="74.5" cy="94.5"') && !midSvg.includes("NaN"),
+     "in-between slider values render (eyes/glasses follow)");
   ok(sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").eyeGap === "0" &&
      sanitizeAvatar({ eyeGap: "99", brows: "evil" }, "かぞく").brows === "normal",
      "avatar sanitize rejects out-of-range adjustments");
