@@ -336,9 +336,9 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   /* Mii風拡充：要素タブ・目の種類/間隔/大きさ/高さ・眉毛など */
   ok(AVATAR_TABS.length === 7 && AVATAR_PARTS.every(part => AVATAR_TABS.some(tab => tab.key === part.tab)),
      "every avatar part belongs to exactly one element tab");
-  ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 8 &&
-     AVATAR_PARTS.find(part => part.key === "brows").options.length === 6,
-     "eye types=8, brow types=6");
+  ok(AVATAR_PARTS.find(part => part.key === "eyes").options.length === 11 &&
+     AVATAR_PARTS.find(part => part.key === "brows").options.length === 8,
+     "eye types=11, brow types=8");
   /* 種類は左右矢印で切り替える：前後移動・端での循環・全種類へ到達できる */
   for (const part of AVATAR_PARTS.filter(part => !part.slider)) {
     let v = part.options[0].v;
@@ -353,8 +353,51 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
        "arrow stepping cycles through every type: " + part.key);
   }
   ok(stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", 1).v === "round" &&
-     stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", -1).v === "heart",
+     stepAvatarOption(AVATAR_PARTS.find(part => part.key === "eyes"), "unknown", -1).v === "gyu",
      "arrow stepping recovers from unknown saved type");
+  /* 追加した種類：件数・sanitize通過・既定と違う見た目になること（末尾側に追加し旧順序は不変） */
+  const optionCounts = Object.fromEntries(AVATAR_PARTS.filter(part => !part.slider)
+    .map(part => [part.key, part.options.length]));
+  ok(JSON.stringify(optionCounts) === JSON.stringify({ skin: 4, faceShape: 3, cheeks: 4, hair: 13,
+       hairColor: 9, eyes: 11, brows: 8, nose: 4, mouth: 9, glasses: 5, glassesColor: 5,
+       accessory: 8, shirt: 9 }),
+     "option counts after adding types: " + JSON.stringify(optionCounts));
+  const newOptions = { cheeks: ["freckles"], hair: ["curly", "twinbun", "buzz", "mohawk"],
+    hairColor: ["#2e9e5b", "#9b5de5", "#f28c28"], eyes: ["star", "sleepy", "gyu"],
+    brows: ["komari", "okori"], mouth: ["cat", "fang", "he"], glasses: ["sun", "heart"],
+    accessory: ["crown", "catears", "bearears", "pin"],
+    shirt: ["#ffffff", "#333333", "#7fd4f7"] };
+  const defaultSvg = avatarSVG(defaultAvatar("かぞく"), 200);
+  for (const [key, values] of Object.entries(newOptions)) for (const v of values) {
+    const av = defaultAvatar("かぞく"); av[key] = v;
+    ok(sanitizeAvatar(av, "かぞく")[key] === v, "new option passes sanitize " + key + "=" + v);
+    const svg = avatarSVG(av, 200);
+    ok(svg !== defaultSvg && !svg.includes("NaN") && !svg.includes("undefined"),
+       "new option changes the drawing " + key + "=" + v);
+  }
+  /* 新しい目・眉・口・メガネもスライダー（間隔・大きさ・高さ）に追随する */
+  const starNarrow = avatarSVG(Object.assign(defaultAvatar("かぞく"),
+    { eyes: "star", eyeGap: "-2", eyeSize: "2", eyeY: "-2", glasses: "heart" }), 200);
+  ok(starNarrow.includes("<polygon") && !starNarrow.includes("NaN"),
+     "star eyes + heart glasses at narrow gap render");
+  const sunNarrow = avatarSVG(Object.assign(defaultAvatar("かぞく"),
+    { glasses: "sun", eyeGap: "-2" }), 200);
+  ok(sunNarrow.includes('M66 83 L98 83') && sunNarrow.includes('M102 83 L134 83'),
+     "sunglasses shrink at narrow gap, bridge gap kept");
+  for (const combo of [
+    { hair: "curly", hairColor: "#2e9e5b", eyes: "star", brows: "komari", browY: "2",
+      mouth: "cat", mouthSize: "2", accessory: "crown", cheeks: "freckles", shirt: "#ffffff" },
+    { hair: "mohawk", hairColor: "#f28c28", eyes: "gyu", eyeGap: "-2", eyeSize: "2",
+      brows: "okori", mouth: "fang", glasses: "sun", accessory: "catears", shirt: "#333333" },
+    { hair: "twinbun", hairColor: "#9b5de5", eyes: "sleepy", eyeY: "2", mouth: "he",
+      mouthSize: "-2", glasses: "heart", eyeGap: "-2", accessory: "bearears", shirt: "#7fd4f7" },
+    { hair: "buzz", accessory: "pin", faceShape: "slim", cheeks: "freckles" },
+    { hair: "curly", accessory: "catears", faceShape: "wide", glasses: "heart", eyeGap: "2" }
+  ]) {
+    const svg = avatarSVG(Object.assign(defaultAvatar("かぞく"), combo), 200);
+    ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !svg.includes("NaN") && !svg.includes("undefined"),
+       "new-parts combo renders: " + JSON.stringify(combo));
+  }
   /* 旧データ（新キーが無い似顔絵）は既定値で補われ、従来の見た目になる */
   const legacyAvatar = sanitizeAvatar({ skin: "#ffd3a6", hair: "bob", hairColor: "#333333",
     eyes: "round", mouth: "smile", glasses: "round", accessory: "flower", shirt: "#ff8fa3" }, "かぞく");

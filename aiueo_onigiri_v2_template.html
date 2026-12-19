@@ -963,29 +963,36 @@ const AVATAR_PARTS = [
     { v: "wide", label: "ひろい" } ] },
   { key: "cheeks", tab: "face", label: "ほっぺ", options: [
     { v: "none", label: "なし" }, { v: "normal", label: "ふつう" },
-    { v: "strong", label: "こい" } ] },
+    { v: "strong", label: "こい" }, { v: "freckles", label: "そばかす" } ] },
   { key: "hair", tab: "hair", label: "かみがた", options: [
     { v: "short", label: "みじかい" }, { v: "bob", label: "おかっぱ" },
     { v: "long", label: "ながい" }, { v: "bun", label: "おだんご" },
     { v: "twin", label: "ついん" }, { v: "pony", label: "ぽにー" },
     { v: "spiky", label: "つんつん" }, { v: "cap", label: "ぼうし" },
+    { v: "curly", label: "くるくる" }, { v: "twinbun", label: "ふたつおだんご" },
+    { v: "buzz", label: "ぼうず" }, { v: "mohawk", label: "もひかん" },
     { v: "none", label: "なし" } ] },
   { key: "hairColor", tab: "hair", label: "かみの色", options: [
     { v: "#333333", label: "くろ" }, { v: "#6b4226", label: "ちゃ" },
     { v: "#c98a3d", label: "あかるいちゃ" }, { v: "#b8b8b8", label: "しらが" },
-    { v: "#ff8fa3", label: "ぴんく" }, { v: "#1982c4", label: "あお" } ] },
+    { v: "#ff8fa3", label: "ぴんく" }, { v: "#1982c4", label: "あお" },
+    { v: "#2e9e5b", label: "みどり" }, { v: "#9b5de5", label: "むらさき" },
+    { v: "#f28c28", label: "だいだい" } ] },
   { key: "eyes", tab: "eyes", label: "め", options: [
     { v: "round", label: "まる" }, { v: "smile", label: "にっこり" },
     { v: "wink", label: "ウインク" }, { v: "sparkle", label: "キラキラ" },
     { v: "tare", label: "たれめ" }, { v: "tsuri", label: "つりめ" },
-    { v: "jito", label: "じとめ" }, { v: "heart", label: "はーと" } ] },
+    { v: "jito", label: "じとめ" }, { v: "heart", label: "はーと" },
+    { v: "star", label: "ほし" }, { v: "sleepy", label: "ねむい" },
+    { v: "gyu", label: "ぎゅっ" } ] },
   sliderPart("eyeGap", "eyes", "あいだ", "ちかい", "とおい"),
   sliderPart("eyeSize", "eyes", "おおきさ", "ちいさい", "おおきい"),
   sliderPart("eyeY", "eyes", "たかさ", "うえ", "した"),
   { key: "brows", tab: "brows", label: "まゆげ", options: [
     { v: "normal", label: "ふつう" }, { v: "up", label: "あがり" },
     { v: "down", label: "さがり" }, { v: "thick", label: "ふとい" },
-    { v: "thin", label: "うすい" }, { v: "none", label: "なし" } ] },
+    { v: "thin", label: "うすい" }, { v: "komari", label: "こまり" },
+    { v: "okori", label: "おこり" }, { v: "none", label: "なし" } ] },
   sliderPart("browY", "brows", "たかさ", "うえ", "した"),
   { key: "nose", tab: "noseMouth", label: "はな", options: [
     { v: "normal", label: "ふつう" }, { v: "round", label: "まるい" },
@@ -993,21 +1000,28 @@ const AVATAR_PARTS = [
   { key: "mouth", tab: "noseMouth", label: "くち", options: [
     { v: "smile", label: "にっこり" }, { v: "open", label: "あーん" },
     { v: "small", label: "ちいさい" }, { v: "grin", label: "にやり" },
-    { v: "tongue", label: "ぺろり" }, { v: "flat", label: "まっすぐ" } ] },
+    { v: "tongue", label: "ぺろり" }, { v: "flat", label: "まっすぐ" },
+    { v: "cat", label: "ねこ" }, { v: "fang", label: "きば" },
+    { v: "he", label: "へのじ" } ] },
   sliderPart("mouthSize", "noseMouth", "おおきさ", "ちいさい", "おおきい"),
   { key: "glasses", tab: "goods", label: "めがね", options: [
-    { v: "none", label: "なし" }, { v: "round", label: "まる" }, { v: "square", label: "しかく" } ] },
+    { v: "none", label: "なし" }, { v: "round", label: "まる" }, { v: "square", label: "しかく" },
+    { v: "sun", label: "さんぐらす" }, { v: "heart", label: "はーと" } ] },
   { key: "glassesColor", tab: "goods", label: "めがねの色", options: [
     { v: "#26355d", label: "くろ" }, { v: "#ff595e", label: "あか" },
     { v: "#1982c4", label: "あお" }, { v: "#5f9420", label: "みどり" },
     { v: "#9b5de5", label: "むらさき" } ] },
   { key: "accessory", tab: "goods", label: "かざり", options: [
     { v: "none", label: "なし" }, { v: "star", label: "ほし" },
-    { v: "flower", label: "はな" }, { v: "ribbon", label: "りぼん" } ] },
+    { v: "flower", label: "はな" }, { v: "ribbon", label: "りぼん" },
+    { v: "crown", label: "おうかん" }, { v: "catears", label: "ねこみみ" },
+    { v: "bearears", label: "くまみみ" }, { v: "pin", label: "ぱっちん" } ] },
   { key: "shirt", tab: "shirt", label: "ふく", options: [
     { v: "#ff595e", label: "あか" }, { v: "#1982c4", label: "あお" },
     { v: "#8ac926", label: "みどり" }, { v: "#ffb703", label: "きいろ" },
-    { v: "#c39bd3", label: "むらさき" }, { v: "#ff8fa3", label: "ぴんく" } ] }
+    { v: "#c39bd3", label: "むらさき" }, { v: "#ff8fa3", label: "ぴんく" },
+    { v: "#ffffff", label: "しろ" }, { v: "#333333", label: "くろ" },
+    { v: "#7fd4f7", label: "そらいろ" } ] }
 ];
 /* 種類選択は左右矢印で1つずつ切り替える（端では反対側へ回る）。
    保存値は従来どおり option の v そのものなので、旧データは壊れない。 */
@@ -1119,12 +1133,16 @@ function avatarSVG(avatar, size) {
   if (a.hair === "long") hairBack = '<path d="M44 100 Q40 36 100 32 Q160 36 156 100 L160 170 Q136 158 130 122 L70 122 Q64 158 40 170 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "bob") hairBack = '<path d="M46 100 Q42 36 100 32 Q158 36 154 100 L156 142 Q132 132 128 108 L72 108 Q68 132 44 142 Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "twin") hairBack = '<circle cx="40" cy="62" r="18" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/><circle cx="160" cy="62" r="18" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/><path d="M34 74 Q28 118 42 138 Q54 118 50 78Z M166 74 Q172 118 158 138 Q146 118 150 78Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "twinbun") hairBack = '<circle cx="52" cy="34" r="17" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/><circle cx="148" cy="34" r="17" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>';
   if (a.hair === "pony") hairBack = '<path d="M146 44 Q182 60 178 118 Q174 150 152 158 Q164 104 140 62Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
-  if (["short", "bob", "long", "bun", "twin", "pony"].includes(a.hair))
+  if (["short", "bob", "long", "bun", "twin", "pony", "twinbun"].includes(a.hair))
     hairFront = '<path d="M46 80 Q43 35 100 33 Q157 35 154 80 Q148 54 129 56 Q117 44 100 52 Q83 44 71 56 Q52 54 46 80Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "bun") hairFront = '<circle cx="100" cy="25" r="19" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5"/>' + hairFront;
   if (a.hair === "pony") hairFront += '<circle cx="148" cy="48" r="9" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
   if (a.hair === "spiky") hairFront = '<path d="M47 82 L50 42 L66 60 L78 30 L92 54 L104 28 L116 54 L130 32 L140 58 L154 44 L153 82 Q146 58 128 58 Q116 48 100 54 Q84 48 72 58 Q54 58 47 82Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "curly") hairFront = '<path d="M46 82 Q38 66 50 56 Q40 42 56 38 Q56 22 74 28 Q80 13 95 22 Q105 10 116 21 Q132 13 136 29 Q153 24 152 41 Q166 47 156 59 Q166 71 154 82 Q148 58 129 56 Q117 45 100 53 Q83 45 71 56 Q52 58 46 82Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "buzz") hairFront = '<path d="M48 68 Q52 37 100 37 Q148 37 152 68 Q144 42 100 42 Q56 42 48 68Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
+  if (a.hair === "mohawk") hairFront = '<path d="M80 72 Q76 34 88 16 L97 32 L104 12 L112 30 Q124 36 120 72 Q112 52 100 52 Q88 52 80 72Z" fill="' + a.hairColor + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/>';
   if (a.hair === "cap") hairFront = '<path d="M47 70 Q51 33 100 33 Q149 33 153 70 Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><path d="M37 72 Q100 60 163 72 Q163 83 100 82 Q37 83 37 72Z" fill="' + a.shirt + '" stroke="' + ink + '" stroke-width="5" stroke-linejoin="round"/><circle cx="100" cy="32" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
   /* おかっぱ・ながい髪・ついんは耳を覆うので耳を描かない */
   const earDX = faceRx - 1;
@@ -1139,6 +1157,15 @@ function avatarSVG(avatar, size) {
     if (a.eyes === "tare") return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + r1(7.5 * s) + '" ry="' + r1(5.5 * s) + '" fill="' + ink + '" transform="rotate(' + side * 20 + ' ' + cx + ' ' + cy + ')"/><path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 6 * s - side * 2) + ' Q' + cx + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - 6 * s + side * 2) + '" stroke="' + ink + '" stroke-width="' + r1(3.5 * s) + '" fill="none" stroke-linecap="round"/>';
     if (a.eyes === "tsuri") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + ' Q' + cx + ' ' + r1(cy - 8 * s) + ' ' + r1(cx + 9 * s) + ' ' + r1(cy - side * 3 * s) + ' Q' + cx + ' ' + r1(cy + 5 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy + side * 3 * s) + 'Z" fill="' + ink + '"/>';
     if (a.eyes === "jito") return '<path d="M' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + ' L' + r1(cx + 9 * s) + ' ' + r1(cy - 3 * s) + ' Q' + cx + ' ' + r1(cy + 10 * s) + ' ' + r1(cx - 9 * s) + ' ' + r1(cy - 3 * s) + 'Z" fill="' + ink + '"/><path d="M' + r1(cx - 10 * s) + ' ' + r1(cy - 6 * s) + ' L' + r1(cx + 10 * s) + ' ' + r1(cy - 6 * s) + '" stroke="' + ink + '" stroke-width="' + r1(3.5 * s) + '" stroke-linecap="round"/>';
+    if (a.eyes === "star") {
+      const pts = [[0,-10],[2.9,-4],[9.5,-3.1],[4.7,1.6],[5.9,8.1],[0,4.2],[-5.9,8.1],[-4.7,1.6],[-9.5,-3.1],[-2.9,-4]]
+        .map(q => r1(cx + q[0] * s) + "," + r1(cy + q[1] * s)).join(" ");
+      return '<polygon points="' + pts + '" fill="#ffd93d" stroke="' + ink + '" stroke-width="' + r1(2.8 * s) + '" stroke-linejoin="round"/>';
+    }
+    if (a.eyes === "sleepy") return '<path d="M' + r1(cx - 10 * s) + ' ' + r1(cy - 3 * s) + ' Q' + cx + ' ' + r1(cy + 8 * s) + ' ' + r1(cx + 10 * s) + ' ' + r1(cy - 3 * s) + ' Q' + cx + ' ' + r1(cy + 1 * s) + ' ' + r1(cx - 10 * s) + ' ' + r1(cy - 3 * s) + 'Z" fill="' + ink + '"/>' +
+      '<path d="M' + r1(cx - 10 * s) + ' ' + r1(cy - 4 * s) + ' Q' + cx + ' ' + r1(cy - 8 * s) + ' ' + r1(cx + 10 * s) + ' ' + r1(cy - 4 * s) + '" stroke="' + ink + '" stroke-width="' + r1(3.5 * s) + '" fill="none" stroke-linecap="round"/>' +
+      '<path d="M' + r1(cx - 5 * s) + ' ' + r1(cy + 4.5 * s) + ' L' + r1(cx - 6.5 * s) + ' ' + r1(cy + 8 * s) + ' M' + r1(cx + 5 * s) + ' ' + r1(cy + 4.5 * s) + ' L' + r1(cx + 6.5 * s) + ' ' + r1(cy + 8 * s) + '" stroke="' + ink + '" stroke-width="' + r1(3 * s) + '" fill="none" stroke-linecap="round"/>';
+    if (a.eyes === "gyu") return '<path d="M' + r1(cx + side * 8 * s) + ' ' + r1(cy - 8 * s) + ' L' + r1(cx - side * 7 * s) + ' ' + cy + ' L' + r1(cx + side * 8 * s) + ' ' + r1(cy + 8 * s) + '" stroke="' + ink + '" stroke-width="' + r1(6 * s) + '" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
     if (a.eyes === "heart") return '<path d="M' + cx + ' ' + r1(cy + 8 * s) + ' C' + r1(cx - 12 * s) + ' ' + r1(cy - 1 * s) + ' ' + r1(cx - 8 * s) + ' ' + r1(cy - 10 * s) + ' ' + cx + ' ' + r1(cy - 4 * s) + ' C' + r1(cx + 8 * s) + ' ' + r1(cy - 10 * s) + ' ' + r1(cx + 12 * s) + ' ' + r1(cy - 1 * s) + ' ' + cx + ' ' + r1(cy + 8 * s) + 'Z" fill="#ff595e" stroke="' + ink + '" stroke-width="' + r1(3 * s) + '" stroke-linejoin="round"/>';
     return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1(6.5 * s) + '" fill="' + ink + '"/>';
   };
@@ -1153,6 +1180,8 @@ function avatarSVG(avatar, size) {
       let outerY = by + 1, innerY = by, ctrlY = by - 4;
       if (a.brows === "up") { outerY = by - 5; innerY = by + 4; ctrlY = by - 3; }
       if (a.brows === "down") { outerY = by + 5; innerY = by - 3; ctrlY = by - 1; }
+      if (a.brows === "komari") { outerY = by + 7; innerY = by - 6; ctrlY = by + 1; }
+      if (a.brows === "okori") { outerY = by - 7; innerY = by + 6; ctrlY = by - 1; }
       const x1 = cx + side * 11, x2 = cx - side * 11;
       return '<path d="M' + x1 + ' ' + r1(outerY) + ' Q' + cx + ' ' + r1(ctrlY) + ' ' + x2 + ' ' + r1(innerY) + '" stroke="' + ink + '" stroke-width="' + bw + '" fill="none" stroke-linecap="round" opacity="' + bo + '"/>';
     };
@@ -1168,6 +1197,9 @@ function avatarSVG(avatar, size) {
   else if (a.mouth === "small") mouth = '<circle cx="100" cy="125" r="5.5" fill="none" stroke="' + ink + '" stroke-width="5"/>';
   else if (a.mouth === "grin") mouth = '<path d="M80 118 Q100 137 120 118 L114 131 Q100 138 86 131Z" fill="#fff" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><path d="M85 124 Q100 132 115 124" stroke="' + ink + '" stroke-width="3" fill="none" opacity=".45"/>';
   else if (a.mouth === "tongue") mouth = '<path d="M84 120 Q100 133 116 120" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M93 128 Q100 142 107 128 Q100 132 93 128Z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
+  else if (a.mouth === "cat") mouth = '<path d="M86 121 Q93 131 100 122 Q107 131 114 121" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  else if (a.mouth === "fang") mouth = '<path d="M83 120 Q100 135 117 120" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M107.5 125.5 L113 125 L110.5 134.5Z" fill="#fff" stroke="' + ink + '" stroke-width="3.5" stroke-linejoin="round"/>';
+  else if (a.mouth === "he") mouth = '<path d="M86 129 Q94 121 100 120 Q108 122 114 129" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   else if (a.mouth === "flat") mouth = '<path d="M88 126 L112 126" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
   else mouth = '<path d="M84 121 Q100 134 116 121" stroke="' + ink + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
   const mouthS = adjustScale([0.72, 0.88, 1, 1.16, 1.34], a.mouthSize);
@@ -1190,13 +1222,41 @@ function avatarSVG(avatar, size) {
       '<rect x="' + r1(eyeRX - gw / 2) + '" y="' + r1(eyeY - gh / 2) + '" width="' + gw + '" height="' + gh + '" rx="9"/>' +
       '<path d="M' + r1(eyeLX + gw / 2) + ' ' + r1(eyeY - 6) + ' Q100 ' + r1(eyeY - 10) + ' ' + r1(eyeRX - gw / 2) + ' ' + r1(eyeY - 6) + '" fill="none"/></g>';
   }
+  if (a.glasses === "sun") {
+    const gw = Math.min(42, (gapDist - 2) * 2);
+    const lens = cx => '<path d="M' + r1(cx - gw / 2) + ' ' + r1(eyeY - 13) + ' L' + r1(cx + gw / 2) + ' ' + r1(eyeY - 13) +
+      ' Q' + r1(cx + gw / 2) + ' ' + r1(eyeY + 11) + ' ' + cx + ' ' + r1(eyeY + 15) +
+      ' Q' + r1(cx - gw / 2) + ' ' + r1(eyeY + 11) + ' ' + r1(cx - gw / 2) + ' ' + r1(eyeY - 13) + 'Z"/>' +
+      '<path d="M' + r1(cx - gw / 4) + ' ' + r1(eyeY + 6) + ' L' + r1(cx + gw / 8) + ' ' + r1(eyeY - 8) + '" stroke="#fff" stroke-width="4" fill="none" opacity=".55"/>';
+    glasses = '<g fill="#26355d" stroke="' + a.glassesColor + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M' + r1(eyeLX - gw / 2) + ' ' + r1(eyeY - 8) + ' L' + (100 - earDX + 1) + ' 94 M' + r1(eyeRX + gw / 2) + ' ' + r1(eyeY - 8) + ' L' + (100 + earDX - 1) + ' 94" fill="none"/>' +
+      lens(eyeLX) + lens(eyeRX) +
+      '<path d="M' + r1(eyeLX + gw / 2) + ' ' + r1(eyeY - 9) + ' Q100 ' + r1(eyeY - 14) + ' ' + r1(eyeRX - gw / 2) + ' ' + r1(eyeY - 9) + '" fill="none"/></g>';
+  }
+  if (a.glasses === "heart") {
+    /* ハートの半分の幅は目が近いときほど狭くし、ブリッジの隙間を残す */
+    const k = Math.min(1.55, (gapDist - 3) / 11);
+    const lens = cx => '<path d="M' + cx + ' ' + r1(eyeY + 11 * k) + ' C' + r1(cx - 13 * k) + ' ' + r1(eyeY) + ' ' + r1(cx - 9 * k) + ' ' + r1(eyeY - 12 * k) + ' ' + cx + ' ' + r1(eyeY - 5 * k) + ' C' + r1(cx + 9 * k) + ' ' + r1(eyeY - 12 * k) + ' ' + r1(cx + 13 * k) + ' ' + eyeY + ' ' + cx + ' ' + r1(eyeY + 11 * k) + 'Z"/>';
+    glasses = '<g fill="rgba(255,143,163,.35)" stroke="' + a.glassesColor + '" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M' + r1(eyeLX - 11 * k) + ' ' + r1(eyeY - 7) + ' L' + (100 - earDX + 1) + ' 94 M' + r1(eyeRX + 11 * k) + ' ' + r1(eyeY - 7) + ' L' + (100 + earDX - 1) + ' 94" fill="none"/>' +
+      lens(eyeLX) + lens(eyeRX) +
+      '<path d="M' + r1(eyeLX + 9 * k) + ' ' + r1(eyeY - 8) + ' Q100 ' + r1(eyeY - 13) + ' ' + r1(eyeRX - 9 * k) + ' ' + r1(eyeY - 8) + '" fill="none"/></g>';
+  }
   /* かざりは髪の右上（中心 x=140）に寄せ、顔の外へはみ出させすぎない */
   let accessory = "";
   if (a.accessory === "star") accessory = '<path d="M140 33 L145.5 47 L160 48 L149 57 L152.5 71 L140 63 L127.5 71 L131 57 L120 48 L134.5 47Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
   if (a.accessory === "flower") accessory = '<g fill="#ff8fa3" stroke="' + ink + '" stroke-width="3.5"><circle cx="140" cy="39" r="9.5"/><circle cx="128" cy="48" r="9.5"/><circle cx="152" cy="48" r="9.5"/><circle cx="132" cy="60" r="9.5"/><circle cx="148" cy="60" r="9.5"/></g><circle cx="140" cy="50" r="8" fill="#ffd93d" stroke="' + ink + '" stroke-width="3.5"/>';
   if (a.accessory === "ribbon") accessory = '<path d="M140 52 L116 38 Q111 62 128 66Z M140 52 L164 38 Q169 62 152 66Z" fill="#ff595e" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/><circle cx="140" cy="53" r="9" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4"/>';
+  if (a.accessory === "crown") accessory = '<path d="M72 40 L67 15 L86 29 L100 11 L114 29 L133 15 L128 40 Q100 48 72 40Z" fill="#ffd93d" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round"/><circle cx="85" cy="35" r="3.6" fill="#ff595e"/><circle cx="100" cy="32" r="3.6" fill="#1982c4"/><circle cx="115" cy="35" r="3.6" fill="#ff595e"/>';
+  if (a.accessory === "catears") accessory = '<path d="M42 54 L45 17 L75 37 Q58 50 42 54Z M158 54 L155 17 L125 37 Q142 50 158 54Z" fill="#ff8fa3" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round"/><path d="M50 46 L52 28 L65 38 Q57 45 50 46Z M150 46 L148 28 L135 38 Q143 45 150 46Z" fill="#ffe3ec"/>';
+  if (a.accessory === "bearears") accessory = '<circle cx="52" cy="35" r="17" fill="#b97a56" stroke="' + ink + '" stroke-width="4.5"/><circle cx="148" cy="35" r="17" fill="#b97a56" stroke="' + ink + '" stroke-width="4.5"/><circle cx="52" cy="35" r="8.5" fill="#ffd3a6" stroke="' + ink + '" stroke-width="3.5"/><circle cx="148" cy="35" r="8.5" fill="#ffd3a6" stroke="' + ink + '" stroke-width="3.5"/>';
+  if (a.accessory === "pin") accessory = '<g transform="rotate(-18 140 57)"><rect x="122" y="51" width="36" height="12" rx="6" fill="#ffd93d" stroke="' + ink + '" stroke-width="4"/><circle cx="132" cy="57" r="3.2" fill="#ff595e"/><circle cx="147" cy="57" r="3.2" fill="#1982c4"/></g>';
   const cheekDX = faceRx - 13;
-  const cheeks = a.cheeks === "none" ? "" :
+  const freckles = [[-13, 113], [-6, 118], [1, 112], [7, 117], [-9, 108], [4, 107]]
+    .flatMap(q => [100 - cheekDX + 13 + q[0], 100 + cheekDX - 13 - q[0]].map(x =>
+      '<circle cx="' + x + '" cy="' + q[1] + '" r="2.3" fill="#b97a56" opacity=".8"/>')).join("") +
+    '<circle cx="94" cy="115" r="2.1" fill="#b97a56" opacity=".8"/><circle cx="106" cy="115" r="2.1" fill="#b97a56" opacity=".8"/>';
+  const cheeks = a.cheeks === "freckles" ? freckles : a.cheeks === "none" ? "" :
     '<ellipse cx="' + (100 - cheekDX) + '" cy="117" rx="' + (a.cheeks === "strong" ? 12 : 10) + '" ry="' + (a.cheeks === "strong" ? 8 : 6.5) + '" fill="#ffb3b8" opacity="' + (a.cheeks === "strong" ? .95 : .75) + '"/>' +
     '<ellipse cx="' + (100 + cheekDX) + '" cy="117" rx="' + (a.cheeks === "strong" ? 12 : 10) + '" ry="' + (a.cheeks === "strong" ? 8 : 6.5) + '" fill="#ffb3b8" opacity="' + (a.cheeks === "strong" ? .95 : .75) + '"/>';
   /* 髪は顔の幅に合わせて横に伸縮させる（ほそながい／ひろい顔でも浮かない） */
