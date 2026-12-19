@@ -1307,35 +1307,234 @@ function avatarSVG(avatar, size) {
   const eyeY = 101 + Number(a.eyeY) * 3;              /* 95〜107：目は低めに */
   const eyeS = 1.15 * adjustScale([0.68, 0.84, 1, 1.18, 1.36], a.eyeSize); /* 基本を少し大きく */
   const r1 = n => Math.round(n * 10) / 10;
+  /* 輪郭モデル：顔の形はこの関数だけで決める。髪・耳・頬・ひげ・かざりも
+     同じ輪郭から位置を取るので、輪郭スライダーを動かしても追従する。
+     t は顔中心からの縦位置（-1=頭頂, 0=中心, 1=顎先）。 */
+  const smooth01 = (x, lo, hi) => { const u = Math.min(1, Math.max(0, (x - lo) / (hi - lo))); return u * u * (3 - 2 * u); };
+  const contourM = t => 1 - .055 * smooth01(-t, .25, .9)
+    + .048 * Math.exp(-Math.pow((t - .28) / .38, 2))
+    - .10 * smooth01(t, .42, .95)
+    + num("forehead") * .05 * smooth01(-t, .15, .85)
+    + num("cheekBone") * .055 * Math.exp(-Math.pow((t - .05) / .34, 2))
+    + num("jawWidth") * .075 * smooth01(t, .3, .9)
+    - num("chin") * .17 * smooth01(t, .62, 1);
+  const halfW = t => faceRx * contourM(t) * Math.sqrt(Math.max(0, 1 - t * t));
+  const chinOff = t => num("chin") * 3.2 * smooth01(t, .6, 1);
+  const faceTopY = faceCy - faceRy, chinY = faceCy + faceRy + chinOff(1);
+  /* 輪郭上の点。out は輪郭から外側への距離（負なら内側） */
+  const facePt = (t, side, out, dy) =>
+    [100 + side * (halfW(t) + (out || 0)), faceCy + t * faceRy + chinOff(t) + (dy || 0)];
+  const P = p => r1(p[0]) + " " + r1(p[1]);
+  /* 点列を滑らかな曲線でつなぐ（Catmull-Rom→ベジェ） */
+  const smoothSeg = pts => {
+    let d = "";
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1],
+        p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += " C" + r1(p1[0] + (p2[0] - p0[0]) / 6) + " " + r1(p1[1] + (p2[1] - p0[1]) / 6) +
+        " " + r1(p2[0] - (p3[0] - p1[0]) / 6) + " " + r1(p2[1] - (p3[1] - p1[1]) / 6) +
+        " " + P(p2);
+    }
+    return d;
+  };
+  /* 髪の外側の張り出し量：側頭部では輪郭の少し内側（もみあげ）、
+     上部では髪のボリューム分だけ外側へ。輪郭の形そのものに沿う。 */
+  const hairOut = t => {
+    const prof = [[.2, -5], [.02, -1], [-.22, 3.5], [-.45, 7.5], [-.66, 9.5], [-.86, 9]];
+    if (t >= prof[0][0]) return prof[0][1];
+    for (let i = 1; i < prof.length; i++) {
+      if (t >= prof[i][0]) {
+        const [t1, o1] = prof[i - 1], [t0, o0] = prof[i];
+        return o0 + (o1 - o0) * (t - t0) / (t1 - t0);
+      }
+    }
+    return prof[prof.length - 1][1];
+  };
+  /* 髪の外周：左下→頭頂→右下。topVol は頭頂のボリューム、outScale は張り出し倍率 */
+  const capOuterPts = (bottomT, topVol, outScale) => {
+    const ts = [bottomT, .02, -.22, -.45, -.66, -.84].filter(t => t < bottomT + .001);
+    const left = ts.map(t => facePt(t, -1, hairOut(t) * outScale, -topVol * smooth01(-t, .45, 1) * .55));
+    const right = ts.slice().reverse().map(t => facePt(t, 1, hairOut(t) * outScale, -topVol * smooth01(-t, .45, 1) * .55));
+    return left.concat([[100, faceTopY - topVol]], right);
+  };
+  /* 前髪の内側の縁。点は [u, t]（u=-1..1 はその高さの輪郭幅に対する割合） */
+  const fringePts = spec => spec.map(([u, t]) =>
+    [100 + u * (halfW(t) + 2), faceCy + t * faceRy]);
+  /* 帽子型の髪：外周は輪郭に沿い、内側は前髪の縁で閉じる */
+  /* 前髪の縁は毛束のスカラップでつなぐ（鋭いギザギザにしない） */
+  const fringeSeg = pts => {
+    let d = " L" + P(pts[0]);
+    for (let i = 1; i < pts.length - 1; i++)
+      d += " Q" + P(pts[i]) + " " + P([(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]);
+    return d + " L" + P(pts[pts.length - 1]);
+  };
+  const capPath = (bottomT, fringe, topVol, outScale) => {
+    const outer = capOuterPts(bottomT, topVol == null ? 12 : topVol, outScale == null ? 1 : outScale);
+    const inner = fringePts(fringe).reverse();
+    return "M" + P(outer[0]) + smoothSeg(outer) + fringeSeg(inner) + "Z";
+  };
+  const hairPath = (d, fill) => '<path d="' + d + '" fill="' + (fill || hairCol) +
+    '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
+  const FRINGE_MAIN = [[-.98, -.55], [-.85, -.36], [-.71, -.57], [-.52, -.32], [-.35, -.54],
+    [-.17, -.30], [0, -.52], [.19, -.32], [.33, -.50], [.52, -.29], [.65, -.52], [.83, -.30], [.94, -.57]];
   let hairBack = "", hairFront = "";
-  if (a.hair === "long") hairBack = '<path d="M43 102 Q39 33 100 29 Q161 33 157 102 L158 172 Q146 160 136 172 Q131 140 128 116 L72 116 Q69 140 64 172 Q54 160 42 172 Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "bob") hairBack = '<path d="M44 102 Q40 33 100 29 Q160 33 156 102 L155 148 Q143 137 133 148 Q129 124 127 106 L73 106 Q71 124 67 148 Q57 137 45 148 Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "twin") hairBack = '<circle cx="40" cy="62" r="18" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/><circle cx="160" cy="62" r="18" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/><path d="M34 74 Q28 118 42 138 Q54 118 50 78Z M166 74 Q172 118 158 138 Q146 118 150 78Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "twinbun") hairBack = '<circle cx="52" cy="34" r="17" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/><circle cx="148" cy="34" r="17" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/>';
-  if (a.hair === "braid") hairBack = '<path d="M138 52 Q168 78 164 116 Q161 148 140 170 Q152 132 130 84 Q128 64 138 52Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><path d="M140 84 Q154 94 158 110 M138 112 Q150 122 152 138 M136 140 Q146 148 146 160" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".3"/>';
-  if (a.hair === "pony") hairBack = '<path d="M144 42 Q184 58 180 116 Q176 148 154 162 Q166 104 138 60Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (["short", "bob", "long", "bun", "twin", "pony", "twinbun"].includes(a.hair))
-    hairFront = '<path d="M45 104 Q40 32 100 28 Q160 32 155 104 Q153 76 145 64 Q140 79 131 67 Q125 80 116 68 Q109 78 100 67 Q92 79 83 66 Q75 78 66 64 Q59 76 53 65 Q47 78 45 104Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "bun") hairFront = '<circle cx="100" cy="25" r="19" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/>' + hairFront;
-  if (a.hair === "pony") hairFront += '<circle cx="148" cy="48" r="9" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
-  if (a.hair === "spiky") hairFront = '<path d="M47 82 L52 46 L67 61 L79 36 L93 56 L104 34 L115 56 L129 38 L139 60 L152 48 L153 82 Q147 59 129 59 Q117 51 100 56 Q83 51 71 59 Q53 59 47 82Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "curly") hairFront = '<path d="M46 82 Q38 66 50 56 Q40 42 56 38 Q56 22 74 28 Q80 13 95 22 Q105 10 116 21 Q132 13 136 29 Q153 24 152 41 Q166 47 156 59 Q166 71 154 82 Q148 58 129 56 Q117 45 100 53 Q83 45 71 56 Q52 58 46 82Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "buzz") hairFront = '<path d="M48 66 Q52 36 100 36 Q148 36 152 66 Q143 45 100 45 Q57 45 48 66Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "mohawk") hairFront = '<path d="M80 72 Q76 34 88 16 L97 32 L104 12 L112 30 Q124 36 120 72 Q112 52 100 52 Q88 52 80 72Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "center") hairFront = '<path d="M44 100 Q40 33 100 29 Q160 33 156 100 Q154 66 131 54 Q112 47 100 60 Q88 47 69 54 Q46 66 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><path d="M100 35 Q100 46 100 57" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>';
-  if (a.hair === "side") hairFront = '<path d="M44 100 Q40 33 102 29 Q160 31 156 98 Q153 58 120 54 Q82 56 62 72 Q49 82 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "wave") hairFront = '<path d="M44 100 Q39 40 70 32 Q80 19 97 29 Q111 17 126 30 Q160 33 156 100 Q153 70 140 66 Q133 77 122 67 Q112 78 101 68 Q90 78 79 67 Q68 77 60 66 Q47 70 44 100Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
-  if (a.hair === "braid") hairFront = '<path d="M45 104 Q40 32 100 28 Q160 32 155 104 Q153 76 144 64 Q139 79 130 67 Q124 80 115 68 Q108 78 99 67 Q91 79 82 66 Q74 78 65 64 Q58 76 52 65 Q46 78 45 104Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><circle cx="143" cy="60" r="8" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
-  if (a.hair === "undercut") hairFront = '<path d="M50 66 Q54 34 100 33 Q148 34 151 62 Q138 44 112 46 Q76 48 58 60 Q52 63 50 66Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><path d="M48 78 Q52 62 64 56 L64 82 Q54 84 48 78Z M152 78 Q148 62 136 56 L136 82 Q146 84 152 78Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round" opacity=".55"/>';
-  if (a.hair === "cap") hairFront = '<path d="M47 70 Q51 33 100 33 Q149 33 153 70 Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><path d="M37 72 Q100 60 163 72 Q163 83 100 82 Q37 83 37 72Z" fill="' + shirtCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/><circle cx="100" cy="32" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
-  /* 前髪は描き込まず、形そのもので見せる。光は柔らかい帯を1本だけ */
-  if (["short", "bob", "long", "bun", "twin", "pony", "twinbun", "braid", "center", "side", "wave", "undercut"].includes(a.hair)) hairFront +=
-    '<path d="M55 52 Q74 34 108 35 Q82 41 64 60 Q57 57 55 52Z" fill="' + hairLight + '" opacity=".2"/>' +
-    '<path d="M62 58 Q72 42 92 36 M84 62 Q92 45 110 38 M112 62 Q120 46 136 42" stroke="' + hairDark + '" stroke-width="2" fill="none" stroke-linecap="round" opacity=".28"/>';
-  if (["short", "spiky", "curly", "buzz", "undercut"].includes(a.hair)) hairFront +=
-    '<path d="M48 68 Q52 66 54 72 L53 88 Q49 84 48 77Z M152 68 Q148 66 146 72 L147 88 Q151 84 152 77Z" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
+  /* 後ろ髪（おかっぱ・ながい）：外側は輪郭＋張り出し、内側の切り込みは顎の幅に追従。
+     長さは顎先からの距離で決めるので、顔の縦・顎スライダーにも追従する */
+  const backHair = (lenBelowChin, innerT) => {
+    const bottomY = chinY + lenBelowChin;
+    const innerX = halfW(.68) * .92, outerX = halfW(.5) + 7;
+    /* 外側は顎より下では輪郭に寄せず裾まで垂直に下ろし、裾は平らに閉じる（細い房にしない） */
+    const upper = [-1, 1].map(side => [.55, .3, .05].map(t => facePt(t, side, 6)));
+    const top = capOuterPts(.05, 12, 1);
+    const overTop = upper[0].concat(top.slice(1), upper[1].slice().reverse());
+    const d = "M" + P([100 - innerX, faceCy + innerT * faceRy]) +
+      " L" + P([100 - innerX, bottomY]) +
+      " Q" + P([100 - (innerX + outerX) / 2, bottomY - 11]) + " " + P([100 - outerX, bottomY]) +
+      " L" + P([100 - outerX, chinY - 12]) + " L" + P(overTop[0]) + smoothSeg(overTop) +
+      " L" + P([100 + outerX, chinY - 12]) + " L" + P([100 + outerX, bottomY]) +
+      " Q" + P([100 + (innerX + outerX) / 2, bottomY - 11]) + " " + P([100 + innerX, bottomY]) +
+      " L" + P([100 + innerX, faceCy + innerT * faceRy]) + "Z";
+    return hairPath(d);
+  };
+  if (a.hair === "long") hairBack = backHair(20, .36);
+  if (a.hair === "bob") hairBack = backHair(-4, .18);
+  if (a.hair === "twin") {
+    const puffR = 18 * faceRx / 57;
+    const puff = side => {
+      const c = facePt(-.6, side, 15, -2);
+      const tail = "M" + P([c[0] - side * puffR * .3, c[1] + puffR * .55]) +
+        " Q" + P([c[0] + side * puffR * .75, c[1] + puffR * 2.1]) + " " + P([c[0] + side * 2, chinY - 14]) +
+        " Q" + P([c[0] - side * puffR * .85, c[1] + puffR * 2.0]) + " " + P([c[0] - side * puffR * .55, c[1] + puffR * .35]) + "Z";
+      return hairPath(tail) + '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" r="' + r1(puffR) +
+        '" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/>';
+    };
+    hairBack = puff(-1) + puff(1);
+  }
+  if (a.hair === "twinbun") {
+    const bunR = 17 * faceRx / 57;
+    hairBack = [-1, 1].map(side => {
+      const c = facePt(-.62, side, 4, -faceRy * .42);
+      return '<circle cx="' + r1(c[0]) + '" cy="' + r1(c[1]) + '" r="' + r1(bunR) +
+        '" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/>';
+    }).join("");
+  }
+  if (a.hair === "braid") {
+    const top = facePt(-.78, 1, 12), mid = facePt(-.1, 1, 29), low = facePt(.55, 1, 24);
+    const tip = [100 + halfW(.68) * .82, chinY + 18];
+    const inner = facePt(.1, 1, -16);
+    hairBack = hairPath("M" + P(top) + " Q" + P(mid) + " " + P(low) +
+      " Q" + P([low[0] - 4, chinY + 6]) + " " + P(tip) +
+      " Q" + P([inner[0] + 16, chinY - 18]) + " " + P(inner) +
+      " Q" + P(facePt(-.55, 1, -4)) + " " + P(top) + "Z") +
+      '<path d="M' + P(facePt(-.25, 1, 8)) + " Q" + P(facePt(.05, 1, 13)) + " " + P(facePt(.35, 1, 11)) +
+      " M" + P(facePt(.3, 1, 6)) + " Q" + P(facePt(.58, 1, 10)) + " " + P([tip[0] + 3, chinY + 2]) +
+      '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".3"/>';
+  }
+  if (a.hair === "pony") {
+    const root = facePt(-.8, 1, 9), out1 = facePt(-.45, 1, 34), out2 = facePt(.25, 1, 30);
+    const tip = [100 + halfW(.6) + 12, chinY + 10], inner = facePt(-.35, 1, -6);
+    hairBack = hairPath("M" + P(root) + " Q" + P(out1) + " " + P(out2) +
+      " Q" + P([out2[0] - 6, chinY - 6]) + " " + P(tip) +
+      " Q" + P([inner[0] + 22, chinY - 30]) + " " + P(inner) +
+      " Q" + P(facePt(-.72, 1, -2)) + " " + P(root) + "Z");
+  }
+  if (["short", "bob", "long", "bun", "twin", "pony", "twinbun", "braid"].includes(a.hair))
+    hairFront = hairPath(capPath(.16, FRINGE_MAIN));
+  if (a.hair === "bun") {
+    const bunR = 19 * faceRx / 57;
+    hairFront = '<circle cx="100" cy="' + r1(Math.max(12, faceTopY - 15)) + '" r="' + r1(bunR) +
+      '" fill="' + hairCol + '" stroke="' + ink + '" stroke-width="4.2"/>' + hairFront;
+  }
+  if (a.hair === "pony") {
+    const tie = facePt(-.8, 1, 11);
+    hairFront += '<circle cx="' + r1(tie[0]) + '" cy="' + r1(tie[1]) + '" r="9" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
+  }
+  if (a.hair === "braid") {
+    const tie = facePt(-.62, 1, 6);
+    hairFront += '<circle cx="' + r1(tie[0]) + '" cy="' + r1(tie[1]) + '" r="8" fill="#ff595e" stroke="' + ink + '" stroke-width="4"/>';
+  }
+  if (a.hair === "spiky") {
+    const spikes = [];
+    for (let i = 0; i <= 10; i++) {
+      const u = -1 + i * .2, t = -Math.sqrt(Math.max(.04, 1 - u * u)) * .97;
+      const tip = i % 2 === 0;
+      spikes.push([100 + u * (faceRx + (tip ? 7 : 1)) * contourM(t),
+        faceCy + t * faceRy - (tip ? 17 : 5) * smooth01(-t, .25, .95)]);
+    }
+    const fringe = fringePts([[-.95, -.6], [-.6, -.72], [-.25, -.62], [0, -.74], [.25, -.62], [.6, -.72], [.95, -.6]]).reverse();
+    hairFront = hairPath("M" + P(facePt(-.18, -1, -4)) + " L" +
+      spikes.map(P).join(" L") + " L" + P(facePt(-.18, 1, -4)) + fringeSeg(fringe) + "Z");
+  }
+  if (a.hair === "curly") {
+    const bumps = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = -1 + i / 6, t = -Math.sqrt(Math.max(.03, 1 - u * u)) * .98;
+      bumps.push([100 + u * (faceRx + 5) * contourM(t), faceCy + t * faceRy - 9 * smooth01(-t, .3, 1)]);
+    }
+    let d = "M" + P(facePt(-.22, -1, -3)) + " L" + P(bumps[0]);
+    for (let i = 1; i < bumps.length; i++) {
+      const mid = [(bumps[i - 1][0] + bumps[i][0]) / 2, (bumps[i - 1][1] + bumps[i][1]) / 2];
+      const dx = mid[0] - 100, dy = mid[1] - faceCy, len = Math.hypot(dx, dy) || 1;
+      d += " Q" + P([mid[0] + dx / len * 11, mid[1] + dy / len * 11]) + " " + P(bumps[i]);
+    }
+    const fringe = fringePts([[-.95, -.58], [-.6, -.7], [-.25, -.6], [0, -.72], [.25, -.6], [.6, -.7], [.95, -.58]]).reverse();
+    hairFront = hairPath(d + " L" + P(facePt(-.22, 1, -3)) + fringeSeg(fringe) + "Z");
+  }
+  if (a.hair === "buzz")
+    hairFront = hairPath(capPath(-.52, [[-.95, -.54], [-.6, -.84], [0, -.93], [.6, -.84], [.95, -.54]], 4.5, .45));
+  if (a.hair === "mohawk") {
+    const hw = 21 * halfW(-.45) / 49.2, baseY = faceCy - faceRy * .8;
+    const pts = [[100 - hw, baseY + 14], [100 - hw * .82, faceTopY - 12], [100 - hw * .35, faceTopY - 2],
+      [100 - hw * .12, faceTopY - 24], [100 + hw * .18, faceTopY - 6], [100 + hw * .42, faceTopY - 22],
+      [100 + hw * .85, faceTopY - 10], [100 + hw, baseY + 14], [100 + hw * .55, baseY - 2],
+      [100, baseY + 3], [100 - hw * .55, baseY - 2]];
+    hairFront = hairPath("M" + pts.map(P).join(" L") + "Z");
+  }
+  if (a.hair === "center")
+    hairFront = hairPath(capPath(.14, [[-.94, -.54], [-.65, -.75], [-.25, -.88], [0, -.64],
+      [.25, -.88], [.65, -.75], [.94, -.54]])) +
+      '<path d="M100 ' + r1(faceTopY + 6) + " Q100 " + r1(faceTopY + faceRy * .22) + " 100 " +
+      r1(faceCy - faceRy * .64) + '" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>';
+  if (a.hair === "side")
+    hairFront = hairPath(capPath(.14, [[-.98, -.25], [-.79, -.43], [-.38, -.71], [.42, -.75], [.94, -.68]]));
+  if (a.hair === "wave")
+    hairFront = hairPath(capPath(.14, [[-.98, -.5], [-.82, -.36], [-.62, -.55], [-.4, -.34], [-.18, -.53],
+      [0, -.35], [.2, -.54], [.42, -.33], [.62, -.52], [.82, -.36], [.95, -.55]], 14));
+  if (a.hair === "undercut") {
+    hairFront = hairPath(capPath(-.52, [[-.95, -.56], [-.72, -.66], [-.3, -.88], [.25, -.9], [.72, -.84], [.95, -.64]], 9, .8));
+    hairFront += [-1, 1].map(side => hairPath("M" + P(facePt(-.52, side, 2)) +
+      " L" + P(facePt(-.14, side, -6)) + " L" + P(facePt(-.14, side, -15)) +
+      " L" + P(facePt(-.45, side, -6)) + "Z")).join("");
+    hairFront = hairFront.replace(/stroke-width="4.2"/g, 'stroke-width="4"');
+  }
+  if (a.hair === "cap") {
+    const brimY = faceCy - faceRy * .47, brimHalf = halfW(-.47) + 17;
+    hairFront = hairPath(capPath(-.47, [[-.98, -.47], [0, -.42], [.98, -.47]], 10, .9), shirtCol) +
+      hairPath("M" + r1(100 - brimHalf) + " " + r1(brimY + 2) + " Q100 " + r1(brimY - 9) + " " +
+        r1(100 + brimHalf) + " " + r1(brimY + 2) + " Q" + r1(100 + brimHalf) + " " + r1(brimY + 13) +
+        " 100 " + r1(brimY + 12) + " Q" + r1(100 - brimHalf) + " " + r1(brimY + 13) + " " +
+        r1(100 - brimHalf) + " " + r1(brimY + 2) + "Z", shirtCol) +
+      '<circle cx="100" cy="' + r1(faceTopY - 11) + '" r="7" fill="#fff" stroke="' + ink + '" stroke-width="4"/>';
+  }
+  /* 光の帯と毛流れも輪郭基準で置く（前髪の形と一体に見せるため控えめに） */
+  if (["short", "bob", "long", "bun", "twin", "pony", "twinbun", "braid", "center", "side", "wave", "undercut"].includes(a.hair)) {
+    const band = [facePt(-.52, -1, 3), facePt(-.78, -1, 5), facePt(-.94, -1, 6),
+      [100 + halfW(-.9) * .4, faceTopY - 6], facePt(-.72, -1, -8), facePt(-.48, -1, -7)];
+    hairFront += '<path d="M' + P(band[0]) + smoothSeg(band) + 'Z" fill="' + hairLight + '" opacity=".2"/>' +
+      '<path d="M' + P(facePt(-.62, -1, -4)) + " Q" + P(facePt(-.86, -1, -2)) + " " + P([100 - halfW(-.9) * .35, faceTopY - 3]) +
+      " M" + P(facePt(-.66, 0, 0).map((v, i) => i ? v : 100 - halfW(-.66) * .45)) +
+      " Q" + P([100 - halfW(-.88) * .3, faceTopY + 2]) + " " + P([100 + halfW(-.9) * .25, faceTopY - 2]) +
+      " M" + P([100 + halfW(-.66) * .45, faceCy - faceRy * .66]) +
+      " Q" + P(facePt(-.86, 1, -6)) + " " + P(facePt(-.6, 1, -8)) +
+      '" stroke="' + hairDark + '" stroke-width="2" fill="none" stroke-linecap="round" opacity=".28"/>';
+  }
+  /* もみあげ：輪郭に沿って下りる */
+  if (["short", "spiky", "curly", "buzz", "undercut"].includes(a.hair))
+    hairFront += [-1, 1].map(side => hairPath("M" + P(facePt(-.5, side, 3)) +
+      " Q" + P(facePt(-.3, side, -3)) + " " + P(facePt(-.04, side, -11)) +
+      " Q" + P(facePt(-.3, side, -13)) + " " + P(facePt(-.45, side, -6)) + "Z")).join("");
   /* おかっぱ・ながい髪・ついんは耳を覆うので耳を描かない */
-  const earDX = faceRx - 3;
+  const earDX = halfW(Math.max(-.9, Math.min(.9, (106 + num("earY") * 3 - faceCy) / faceRy))) - 5;
   const earR = 10 * adjustScale([0.62, 0.82, 1, 1.2, 1.42], a.earSize);
   const earCy = 106 + num("earY") * 3;
   const ears = ["bob", "long", "twin"].includes(a.hair) ? "" :
@@ -1557,14 +1756,20 @@ function avatarSVG(avatar, size) {
     if (accS !== 1 || num("accessoryX") || num("accessoryY") || num("accessoryAngle"))
       accessory = '<g transform="translate(' + r1(accCx + num("accessoryX") * 7) + ' ' + r1(accCy + num("accessoryY") * 7) +
         ') rotate(' + r1(num("accessoryAngle") * 8) + ') scale(' + r1(accS * 100) / 100 + ') translate(' + (-accCx) + ' ' + (-accCy) + ')">' + accessory + '</g>';
+    /* かざりも頭の輪郭に追従（ひたいの幅と頭頂の高さ） */
+    const accSX = halfW(-.6) / 43.8, accSY = faceRy / 56;
+    if (Math.abs(accSX - 1) > .01 || Math.abs(accSY - 1) > .01)
+      accessory = '<g transform="translate(100 ' + r1(faceTopY) + ') scale(' + r1(accSX * 100) / 100 +
+        ' ' + r1(accSY * 100) / 100 + ') translate(-100 -40)">' + accessory + '</g>';
   }
-  const cheekDX = faceRx - 20;
+  const cheekCy0 = 122 + num("cheekY") * 3;
+  const cheekDX = Math.max(16, halfW(Math.max(-.9, Math.min(.9, (cheekCy0 - faceCy) / faceRy))) - 12);
   const freckles = [[-13, 117], [-6, 122], [1, 116], [7, 121], [-9, 112], [4, 111]]
     .flatMap(q => [100 - cheekDX + 13 + q[0], 100 + cheekDX - 13 - q[0]].map(x =>
       '<circle cx="' + x + '" cy="' + q[1] + '" r="2" fill="#b97a56" opacity=".65"/>')).join("") +
     '<circle cx="94" cy="119" r="1.9" fill="#b97a56" opacity=".65"/><circle cx="106" cy="119" r="1.9" fill="#b97a56" opacity=".65"/>';
   const cheekS = adjustScale([0.55, 0.78, 1, 1.28, 1.6], a.cheekSize);
-  const cheekCy = 122 + num("cheekY") * 3;
+  const cheekCy = cheekCy0;
   const cheekOp = Math.min(1, Math.max(.08, (a.cheeks === "strong" ? .95 : .75) + num("cheekTone") * .16));
   const cheekOne = cx =>
     '<ellipse cx="' + cx + '" cy="' + cheekCy + '" rx="' + r1((a.cheeks === "strong" ? 14 : 12.5) * cheekS) + '" ry="' + r1((a.cheeks === "strong" ? 8 : 7) * cheekS) + '" fill="' + a.cheekColor + '" opacity="' + r1(cheekOp * .62 * 100) / 100 + '"/>';
@@ -1588,9 +1793,10 @@ function avatarSVG(avatar, size) {
     const fhCol = a.facialHairColor === "auto" ? hairCol : a.facialHairColor;
     const fhS = adjustScale([0.62, 0.82, 1, 1.24, 1.5], a.facialHairSize);
     const mustache = '<path d="M100 118 Q92 112 82 115 Q80 121 88 122 Q95 122.5 100 120 Q105 122.5 112 122 Q120 121 118 115 Q108 112 100 118Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
-    const beard = '<path d="M' + r1(100 - faceRx + 7) + ' 108 Q' + r1(100 - faceRx + 10) + ' ' + r1(faceCy + faceRy - 4) + ' 100 ' + r1(faceCy + faceRy + 3) +
-      ' Q' + r1(100 + faceRx - 10) + ' ' + r1(faceCy + faceRy - 4) + ' ' + r1(100 + faceRx - 7) + ' 108 Q' + r1(100 + faceRx - 18) + ' 134 100 138 Q' +
-      r1(100 - faceRx + 18) + ' 134 ' + r1(100 - faceRx + 7) + ' 108Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round" opacity=".94"/>';
+    const beardOuter = halfW(.22) - 6, beardInner = halfW(.68);
+    const beard = '<path d="M' + r1(100 - beardOuter) + ' 108 Q' + r1(100 - beardOuter + 3) + ' ' + r1(chinY - 4) + ' 100 ' + r1(chinY + 3) +
+      ' Q' + r1(100 + beardOuter - 3) + ' ' + r1(chinY - 4) + ' ' + r1(100 + beardOuter) + ' 108 Q' + r1(100 + beardInner) + ' ' + r1(chinY - 18) + ' 100 ' + r1(chinY - 14) + ' Q' +
+      r1(100 - beardInner) + ' ' + r1(chinY - 18) + ' ' + r1(100 - beardOuter) + ' 108Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4.5" stroke-linejoin="round" opacity=".94"/>';
     const goatee = '<path d="M88 136 Q100 160 112 136 Q106 130 100 132 Q94 130 88 136Z" fill="' + fhCol + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>';
     facialHair = (a.facialHair === "beard" || a.facialHair === "full" ? beard : "") +
       (a.facialHair === "mustache" || a.facialHair === "full" ? mustache : "") +
@@ -1603,22 +1809,11 @@ function avatarSVG(avatar, size) {
      スライダーはこの土台の形をさらに変形する */
   let faceShapeSVG;
   {
-    const smooth = (x, lo, hi) => { const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo))); return t * t * (3 - 2 * t); };
     const pts = [];
     for (let i = 0; i < 24; i++) {
       const th = -Math.PI / 2 + i * Math.PI * 2 / 24;
-      let x = Math.cos(th) * faceRx, y = Math.sin(th) * faceRy;
-      const t = y / faceRy;
-      let m = 1 - .055 * smooth(-t, .25, .9)
-        + .048 * Math.exp(-Math.pow((t - .28) / .38, 2))
-        - .10 * smooth(t, .42, .95)
-        + num("forehead") * .05 * smooth(-t, .15, .85)
-        + num("cheekBone") * .055 * Math.exp(-Math.pow((t - .05) / .34, 2))
-        + num("jawWidth") * .075 * smooth(t, .3, .9)
-        - num("chin") * .17 * smooth(t, .62, 1);
-      x *= m;
-      if (t > .6) y += num("chin") * 3.2 * smooth(t, .6, 1);
-      pts.push([100 + x, faceCy + y]);
+      const t = Math.sin(th);
+      pts.push([100 + Math.cos(th) * faceRx * contourM(t), faceCy + t * faceRy + chinOff(t)]);
     }
     let d = "M" + r1(pts[0][0]) + " " + r1(pts[0][1]);
     for (let i = 0; i < pts.length; i++) {
@@ -1630,22 +1825,20 @@ function avatarSVG(avatar, size) {
     }
     faceShapeSVG = '<path d="' + d + 'Z" fill="' + skinCol + '" stroke="' + ink + '" stroke-width="4.2" stroke-linejoin="round"/>';
   }
-  /* 髪は顔の幅に合わせて横に伸縮させる（ほそながい／ひろい顔でも浮かない） */
-  const hairSX = faceRx / 57 *
-    adjustScale([0.78, 0.9, 1, 1.1, 1.22], a.hairSize) *
+  /* 髪の形自体が輪郭から生成されるので、ここでは利用者の調整
+     （大きさ・横・縦・位置・傾き・反転）だけを重ねる。回転の中心は頭頂寄り */
+  const hairSX = adjustScale([0.78, 0.9, 1, 1.1, 1.22], a.hairSize) *
     adjustScale([0.8, 0.91, 1, 1.1, 1.22], a.hairWidth) *
     (a.hairFlip === "reverse" ? -1 : 1);
   const hairSY = adjustScale([0.78, 0.9, 1, 1.1, 1.22], a.hairSize) *
     adjustScale([0.8, 0.91, 1, 1.12, 1.26], a.hairHeight);
+  const hairPivotY = faceTopY + 18;
   const hairWrap = raw => {
     if (!raw) return "";
     const str = scaleStrokeWidths(raw, adjustScale([0.55, 0.78, 1, 1.3, 1.65], a.hairThick));
     if (hairSX === 1 && hairSY === 1 && !num("hairY") && !num("hairAngle")) return str;
-    if (hairSY === 1 && !num("hairSize") && !num("hairWidth") && !num("hairY") &&
-        !num("hairAngle") && a.hairFlip === "normal")
-      return '<g transform="translate(100 0) scale(' + r1(hairSX * 100) / 100 + ' 1) translate(-100 0)">' + str + '</g>';
-    return '<g transform="translate(100 ' + r1(58 + num("hairY") * 3) + ') rotate(' + r1(num("hairAngle") * 4) +
-      ') scale(' + r1(hairSX * 100) / 100 + ' ' + r1(hairSY * 100) / 100 + ') translate(-100 -58)">' + str + '</g>';
+    return '<g transform="translate(100 ' + r1(hairPivotY + num("hairY") * 3) + ') rotate(' + r1(num("hairAngle") * 4) +
+      ') scale(' + r1(hairSX * 100) / 100 + ' ' + r1(hairSY * 100) / 100 + ') translate(-100 ' + r1(-hairPivotY) + ')">' + str + '</g>';
   };
   const neckW = 29 * adjustScale([0.62, 0.82, 1, 1.24, 1.5], a.neckWidth);
   const neckH = 26 * adjustScale([0.62, 0.82, 1, 1.24, 1.5], a.neckLength);

@@ -474,7 +474,7 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   /* 造形は要素の重ね描きではなく形そのもので見せる：
      顔は額→頬→顎の輪郭曲線、目は白目＋虹彩＋瞳孔で上まぶたの縁と一体。
      描き込み（毛流れ・瞳の階調・肌の陰影）は引いてある */
-  ok(defaultSvg.length === 4523 && defaultSvg.includes('<path d="M100 40') &&
+  ok(defaultSvg.length === 5339 && defaultSvg.includes('<path d="M100 40') &&
      !defaultSvg.includes('rx="54" ry="58"'),
      "default avatar uses shaped contour, not ellipse + detail overlays");
   for (const part of AVATAR_PARTS.filter(part => part.slider)) {
@@ -492,6 +492,27 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
   }
   ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { forehead: "2", jawWidth: "-2", chin: "2" }), 200)
        .includes('<path d="M100 '), "contour sliders morph face outline to smooth path");
+  /* 髪型は輪郭から生成され、輪郭スライダーに追従する：
+     髪色で塗られたパスの形そのものが、ひたい・ほお・あご・縦の調整で変わる */
+  const hairPathsOf = svg => [...svg.matchAll(/<path d="([^"]+)" fill="(?:#333333|#1982c4)"/g)].map(m => m[1]).join("|");
+  for (const hair of ["short", "bob", "long", "bun", "twin", "pony", "spiky", "cap", "curly",
+                      "twinbun", "buzz", "mohawk", "center", "side", "wave", "braid", "undercut"]) {
+    const base = hairPathsOf(avatarSVG(Object.assign(defaultAvatar("かぞく"), { hair }), 200));
+    ok(base.length > 0, "hair paths present " + hair);
+    /* あご・顎先は裾や毛束が届く髪型だけ追従すればよい（上部の髪は触れていない） */
+    const contourKeys = ["faceWidth", "faceLength", "forehead", "cheekBone"]
+      .concat(["bob", "long", "braid", "pony"].includes(hair) ? ["jawWidth", "chin"] : []);
+    for (const key of contourKeys) {
+      const moved = hairPathsOf(avatarSVG(Object.assign(defaultAvatar("かぞく"),
+        { hair, [key]: "2" }), 200));
+      ok(moved !== base, "hair follows contour " + hair + " " + key);
+    }
+    for (const shape of ["slim", "wide"]) {
+      const moved = hairPathsOf(avatarSVG(Object.assign(defaultAvatar("かぞく"),
+        { hair, faceShape: shape }), 200));
+      ok(moved !== base, "hair follows face shape " + hair + " " + shape);
+    }
+  }
   ok(toneColor("#ffd3a6", 0, 0, 0) === "#ffd3a6" && toneColor("#ffd3a6", .1, 0, 0) !== "#ffd3a6" &&
      toneColor("#1982c4", 0, .1, 0) !== "#1982c4", "toneColor keeps default, shifts light/sat");
   for (const combo of [
