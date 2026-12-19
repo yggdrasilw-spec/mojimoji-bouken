@@ -446,13 +446,13 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
      "avatar sanitize rejects out-of-range adjustments");
   /* 目の間隔・高さ・大きさが描画に反映され、メガネも追随する */
   const narrowSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "-2", glasses: "round" }), 200);
-  ok(narrowSvg.includes('<circle cx="82" cy="96" r="6.5"') &&
+  ok(narrowSvg.includes('<ellipse cx="82" cy="96" rx="5.4" ry="7"') &&
      narrowSvg.includes('<circle cx="82" cy="96" r="15"/>') &&
      narrowSvg.includes('<circle cx="118" cy="96" r="15"/>'),
      "narrow eye gap moves eyes and shrinks lenses (bridge gap kept)");
   const wideSvg = avatarSVG(Object.assign(defaultAvatar("かぞく"), { eyeGap: "2", eyeY: "-2", eyeSize: "2" }), 200);
-  ok(wideSvg.includes('<circle cx="70" cy="90" r="8.8"') &&
-     wideSvg.includes('<circle cx="130" cy="90" r="8.8"'),
+  ok(wideSvg.includes('<ellipse cx="70" cy="90" rx="7.3" ry="9.5"') &&
+     wideSvg.includes('<ellipse cx="130" cy="90" rx="7.3" ry="9.5"'),
      "wide/high/big eyes rendered at adjusted position and size");
   ok(avatarSVG(Object.assign(defaultAvatar("かぞく"), { brows: "none" }), 200).length < defaultSvg.length,
      "brows none removes brow paths");
@@ -471,10 +471,12 @@ function ok(cond, label) { if (cond) pass++; else { fail++; if (fail < 20) conso
     ok(svg.startsWith("<svg") && svg.endsWith("</svg>") && !svg.includes("NaN") && !svg.includes("undefined"),
        "extreme avatar combo renders: " + JSON.stringify(combo));
   }
-  /* クオリティアップ：輪郭・位置・角度・太さ・色合いの細かい調整。
-     保存データは壊れず（既定値補完）、造形は陰影・毛束・瞳の階調を持つ */
-  ok(defaultSvg.length === 5743 && defaultSvg.includes('<ellipse cx="100" cy="95" rx="54" ry="58"'),
-     "default avatar drawing has detailed shading/strands/iris");
+  /* 造形は要素の重ね描きではなく形そのもので見せる：
+     顔は額→頬→顎の輪郭曲線、目は単色楕円＋上まぶたの縁。
+     描き込み（毛流れ・瞳の階調・肌の陰影）は引いてある */
+  ok(defaultSvg.length === 3177 && defaultSvg.includes('<path d="M100 39') &&
+     !defaultSvg.includes('rx="54" ry="58"'),
+     "default avatar uses shaped contour, not ellipse + detail overlays");
   for (const part of AVATAR_PARTS.filter(part => part.slider)) {
     for (const v of ["-2", "2"]) {
       const av = defaultAvatar("かぞく"); av[part.key] = v;
